@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holes – cartes de vocabulaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --felt:#1f4d3a; --felt-2:#173b2d; --ink:#f3ecd8; --ink-soft:#c9d6c8;
+  --card:#fbf6e9; --card-edge:#d9cfb4; --black:#1d1b19; --red:#b3261e;
+  --chip:#2a6049; --chip-on:#f3ecd8; --chip-on-ink:#173b2d;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--felt:#14362a;--felt-2:#0e271e;--chip:#1e4a39}
+}
+:root[data-theme="dark"]{--felt:#14362a;--felt-2:#0e271e;--chip:#1e4a39}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100vh;color:var(--ink);font-family:var(--sans);
+  background:radial-gradient(ellipse at 50% 0%,var(--felt) 0%,var(--felt-2) 80%) var(--felt-2);
+}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);margin:0 0 6px;letter-spacing:.01em}
+.sub{margin:0 0 22px;color:var(--ink-soft);max-width:60ch;line-height:1.5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
+.bar .sp{flex:1}
+button.chip{
+  font:500 .92rem var(--sans);color:var(--ink);background:var(--chip);
+  border:1px solid rgba(243,236,216,.25);border-radius:999px;padding:8px 14px;cursor:pointer;
+}
+button.chip[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink);border-color:var(--chip-on)}
+button.chip:focus-visible,.card:focus-visible{outline:3px solid #ffd76a;outline-offset:3px}
+.count{font-size:.9rem;color:var(--ink-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.card{
+  all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;aspect-ratio:5/7;perspective:900px;
+  -webkit-tap-highlight-color:transparent;
+}
+.in{position:relative;display:block;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped .in{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+  background:var(--card);color:var(--black);border-radius:12px;border:1px solid var(--card-edge);
+  box-shadow:0 6px 14px rgba(0,0,0,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:34px 14px;
+}
+.face.back{transform:rotateY(180deg);background:#f4ecd3}
+.face::after{content:"";position:absolute;inset:7px;border:1px solid var(--card-edge);border-radius:8px;pointer-events:none}
+.red{color:var(--red)}
+.corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:var(--serif);font-weight:800;font-size:1.15rem;z-index:1}
+.corner small{font-size:1.05rem;margin-top:2px}
+.corner.tl{top:14px;left:14px}
+.corner.br{bottom:14px;right:14px;transform:rotate(180deg)}
+.word{font-family:var(--serif);font-weight:800;font-size:clamp(1.25rem,3.6vw,1.6rem);line-height:1.15;display:block}
+.pron{display:block;margin-top:10px;font-size:.88rem;font-weight:500;color:#5a5448;letter-spacing:.02em}
+.tag{display:block;margin-top:12px;font-size:.78rem;color:#7b7464}
+.pip{position:absolute;left:50%;top:50%;font-size:5.5rem;opacity:.07;transform:translate(-50%,-50%);pointer-events:none}
+.help{margin-top:30px;font-size:.88rem;color:var(--ink-soft);line-height:1.5;max-width:70ch}
+.cw{position:relative;width:100%;min-width:0}
+.chap{grid-column:1/-1;margin:18px 0 0;font:800 1.5rem var(--serif)}
+.spk{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid var(--card-edge);background:var(--card);color:var(--black);font-size:1.15rem;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;padding:0}
+.spk:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.nosound .spk,.nosound #auto{display:none}
+.tabs{margin-bottom:14px}
+select.chip{appearance:auto;padding:8px 10px}
+.qbox,#gr details{background:var(--card);color:var(--black);border:1px solid var(--card-edge);border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.qbox{max-width:620px;padding:22px}
+.qcount{margin:0 0 6px;color:#5a5448;font-size:.9rem}
+.qword{font-family:var(--serif);font-weight:800;font-size:clamp(1.6rem,6vw,2.2rem);margin:6px 0 4px}
+.qpron{margin:0 0 14px;color:#5a5448}
+.qopt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;font:500 1rem var(--sans);color:var(--black);background:#fff8e6;border:1px solid var(--card-edge);border-radius:10px;cursor:pointer}
+.qopt.ok{background:#cfe8cf;border-color:#2f7d32}
+.qopt.no{background:#f3d0cc;border-color:var(--red)}
+.qopt:focus-visible,.qbtn:focus-visible,summary:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+.qbtn{margin-top:10px;font:700 1rem var(--sans);padding:10px 16px;border-radius:999px;border:0;background:var(--felt);color:var(--ink);cursor:pointer}
+.qres{font-family:var(--serif);font-weight:800;font-size:1.8rem;margin:0 0 8px}
+#gr{max-width:760px;display:grid;gap:12px}
+#gr details{padding:0 18px}
+#gr summary{cursor:pointer;padding:14px 0;font:800 1.15rem var(--serif)}
+#gr details[open] summary{border-bottom:1px solid var(--card-edge)}
+#gr .gt{margin:12px 0;line-height:1.55}
+#gr ul{margin:0 0 14px;padding:0;list-style:none}
+#gr li{padding:7px 0;border-top:1px dotted var(--card-edge)}
+#gr li b{font-family:var(--serif)}
+#gr li span{display:block;color:#5a5448;font-size:.92rem}
+.vw{overflow-x:auto;max-width:820px}
+.vt{width:100%;border-collapse:collapse;background:var(--card);color:var(--black);border-radius:12px;overflow:hidden}
+.vt th,.vt td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--card-edge);font-size:.95rem}
+.vt th{font:800 1rem var(--serif);background:#f4ecd3}
+.vt td:first-child{font-family:var(--serif);font-weight:800}
+.vt button{background:none;border:0;cursor:pointer;font-size:1.05rem}
+#vs{font:500 1rem var(--sans);padding:9px 14px;border-radius:999px;border:1px solid rgba(243,236,216,.4);background:var(--chip);color:var(--ink);min-width:220px}
+#vs::placeholder{color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){.in{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Holes – cartes de vocabulaire</h1>
+  <p class="sub">Cartes, quiz, verbes irréguliers et grammaire pour les 50 chapitres. Touche une carte pour la retourner : anglais d’un côté, traduction de l’autre, avec la prononciation simplifiée.</p>
+  <nav class="bar tabs" id="tabs" aria-label="Sections">
+    <button class="chip" type="button" data-v="cards" aria-pressed="true">Cartes</button>
+    <button class="chip" type="button" data-v="quiz" aria-pressed="false">Quiz</button>
+    <button class="chip" type="button" data-v="verbs" aria-pressed="false">Verbes irréguliers</button>
+    <button class="chip" type="button" data-v="gram" aria-pressed="false">Grammaire</button>
+  </nav>
+  <div id="v-cards">
+  <div class="bar" id="filters" role="group" aria-label="Chapitres"></div>
+  <div class="bar">
+    <button class="chip" id="shuffle" type="button">Mélanger</button>
+    <button class="chip" id="mode" type="button" aria-pressed="false">Voir le français d’abord</button>
+    <button class="chip" id="reset" type="button">Remettre dans l’ordre</button>
+    <button class="chip" id="auto" type="button" aria-pressed="true">Son à la retournée</button>
+    <span class="sp"></span>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="help">Prononciation : « eu » comme dans <em>peur</em>, « dh » = <em>th</em> de <em>the</em> (langue entre les dents), majuscules = syllabe accentuée. Le bouton 🔊 de chaque carte prononce le mot en anglais américain, avec la voix de ton appareil.</p>
+</div>
+  <section id="v-quiz" hidden>
+    <div class="bar">
+      <select id="qmode" class="chip" aria-label="Type de quiz"><option value="vocab">Vocabulaire</option><option value="verbs">Verbes irréguliers</option><option value="gram">Grammaire</option></select>
+      <select id="qch" class="chip" aria-label="Chapitre"></select>
+      <button class="chip" id="qdir" type="button" aria-pressed="false">Anglais → français</button>
+      <button class="chip" id="qstart" type="button">Nouveau quiz</button>
+    </div>
+    <div class="qbox" id="qbox" aria-live="polite"></div>
+  </section>
+  <section id="v-verbs" hidden>
+    <p class="sub">Les verbes irréguliers les plus utiles pour lire le livre : infinitif, prétérit, participe passé. Le bouton 🔊 prononce les trois formes.</p>
+    <div class="bar"><input id="vs" type="search" placeholder="Chercher un verbe" aria-label="Chercher un verbe"><span class="count" id="vcount"></span></div>
+    <div class="vw"><table class="vt"><thead><tr><th>Infinitif</th><th>Prétérit</th><th>Participe</th><th>Français</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+  </section>
+  <section id="v-gram" hidden>
+    <p class="sub">Les points de grammaire utiles pour lire le livre. Touche une règle pour la déplier.</p>
+    <div id="gr"></div>
+  </section>
+</main>
+<script>
+var SUITKEYS=["c","s","h","d"];
+var SUITS={
+  c:{sym:"♣",name:"Paysage",red:false},
+  s:{sym:"♠",name:"Camp",red:false},
+  h:{sym:"♥",name:"Animaux",red:true},
+  d:{sym:"♦",name:"Mots utiles",red:true}
+};
+// [anglais, prononciation, français, chapitre]
+var DATA=[
+["lake", "leïk", "lac", 1],
+["wasteland", "OUÉÏST-land", "terre désolée, désert", 1],
+["flat", "flat", "plat", 1],
+["dry", "draï", "sec", 1],
+["shade", "chéïd", "ombre", 1],
+["temperature", "TEM-pre-tcheur", "température", 1],
+["degrees", "di-GRIZ", "degrés", 1],
+["to hover", "to HO-veur", "planer, rester autour de", 1],
+["oak", "ôk", "chêne", 1],
+["hammock", "HA-mok", "hamac", 1],
+["log cabin", "log KA-bine", "cabane en rondins", 1],
+["camper", "KAM-peur", "pensionnaire du camp", 1],
+["forbidden", "feur-BI-d’n", "interdit", 1],
+["the Warden", "dhe OUOR-d’n", "le directeur, la directrice du camp", 1],
+["to belong to", "to bi-LONG tou", "appartenir à", 1],
+["to dig", "to dig", "creuser", 1],
+["hole", "hôl", "trou", 1],
+["tent", "tent", "tente", 1],
+["rattlesnake", "RA-t’l-snéïk", "serpent à sonnette", 1],
+["scorpion", "SKOR-pi-eune", "scorpion", 1],
+["lizard", "LI-zeurd", "lézard", 1],
+["yellow-spotted", "YÈ-lô SPO-tid", "à taches jaunes", 1],
+["to bite", "to baït", "mordre", 1],
+["bitten", "BI-t’n", "mordu", 1],
+["to bother", "to BO-dheur", "déranger, embêter", 1],
+["to recover", "to ri-KO-veur", "se rétablir", 1],
+["painful", "PÉÏN-foul", "douloureux", 1],
+["to die", "to daï", "mourir", 1],
+["usually", "YOU-jou-a-li", "d’habitude", 1],
+["always", "OL-ouéïz", "toujours", 1],
+["once", "ouonce", "autrefois, une fois", 1],
+["used to", "YOUST tou", "avait l’habitude de", 1],
+["instead of", "in-STED ov", "au lieu de", 1],
+["anymore", "e-ni-MOR", "plus (jamais)", 1],
+["slow", "slô", "lent", 1],
+["reader", "RI-deur", "lecteur", 2],
+["choice", "tchoïs", "choix", 2],
+["bad boy", "bad boï", "mauvais garçon", 2],
+["judge", "djeudj", "juge", 2],
+["jail", "djéïl", "prison", 2],
+["poor", "pour", "pauvre", 2],
+["to turn into", "to teurn IN-tou", "transformer en", 2],
+["hot sun", "hot seune", "soleil brûlant", 2],
+["probably", "PRO-ba-bli", "probablement", 2],
+["passenger", "PA-sin-djeur", "passager", 3],
+["handcuffed", "HAND-keuft", "menotté", 3],
+["guard", "gard", "garde, gardien", 3],
+["rifle", "RAÏ-f’l", "fusil", 3],
+["backpack", "BAK-pak", "sac à dos", 3],
+["innocent", "I-no-s’nt", "innocent", 3],
+["curse", "keurs", "malédiction", 3],
+["inventor", "in-VEN-teur", "inventeur", 3],
+["luck", "leuk", "chance", 3],
+["sneakers", "SNI-keurz", "baskets", 3],
+["outlaw", "AOUT-lo", "hors-la-loi", 3],
+["to rob", "to rob", "dévaliser, voler", 3],
+["to blame", "to bléïm", "blâmer, accuser", 3],
+["barren", "BA-r’n", "aride, stérile", 4],
+["sign", "saïn", "panneau", 4],
+["sweat", "souét", "sueur", 4],
+["shovel", "CHEU-v’l", "pelle", 4],
+["canteen", "kan-TINE", "gourde", 4],
+["counselor", "KAOUN-s’leur", "surveillant, animateur", 4],
+["jumpsuit", "DJEUMP-sout", "combinaison", 4],
+["to hesitate", "to HÈ-zi-téït", "hésiter", 4],
+["to run away", "to reune e-OUÉÏ", "s’enfuir", 4],
+["fence", "fens", "clôture", 4],
+["blazing", "BLÉÏ-zing", "brûlant", 4],
+["thirsty", "THEUR-sti", "assoiffé", 4],
+["cot", "kot", "lit de camp", 5],
+["beard", "bird", "barbe", 5],
+["bald", "bold", "chauve", 5],
+["mistake", "mis-TÉÏK", "erreur", 5],
+["nickname", "NIK-néïm", "surnom", 5],
+["to respect", "to ri-SPEKT", "respecter", 5],
+["compound", "KOM-paound", "enceinte, cour du camp", 5],
+["glasses", "GLA-siz", "lunettes", 5],
+["hospital", "HOS-pi-t’l", "hôpital", 5],
+["to shake hands", "to chéïk handz", "serrer la main", 5],
+["sunburned", "SEUN-beurnd", "brûlé par le soleil", 5],
+["crate", "kréït", "caisse", 5],
+["shower", "CHAOU-eur", "douche", 6],
+["soap", "sôp", "savon", 6],
+["to steal", "to stil", "voler", 6],
+["evidence", "È-vi-dens", "preuve", 6],
+["trial", "TRAÏ-eul", "procès", 6],
+["lawyer", "LO-yeur", "avocat", 6],
+["to testify", "to TÈS-ti-faï", "témoigner", 6],
+["homeless", "HÔM-lis", "sans-abri", 6],
+["shelter", "CHÈL-teur", "refuge", 6],
+["destiny", "DÈS-ti-ni", "destin", 6],
+["to arrest", "to e-RÈST", "arrêter", 6],
+["bully", "BOU-li", "brute, harceleur", 6],
+["blade", "bléïd", "lame", 7],
+["shaft", "chaft", "manche, tige", 7],
+["blister", "BLIS-teur", "ampoule", 7],
+["crust", "kreust", "croûte", 7],
+["mound", "maound", "monticule", 7],
+["to pry up", "to praï eup", "soulever (avec un levier)", 7],
+["pickup truck", "PIK-eup treuk", "camionnette", 7],
+["stream", "strime", "ruisseau", 7],
+["piglet", "PIG-lit", "porcelet", 7],
+["dirt", "deurt", "terre", 7],
+["horizon", "ho-RAÏ-z’n", "horizon", 7],
+["to carry", "to KA-ri", "porter", 7],
+["dizzy", "DI-zi", "pris de vertige", 7],
+["scientist", "SAÏ-en-tist", "scientifique", 8],
+["spot", "spot", "tache", 8],
+["tongue", "teung", "langue (organe)", 8],
+["teeth", "tith", "dents", 8],
+["predator", "PRÈ-da-teur", "prédateur", 8],
+["prey", "préï", "proie", 8],
+["to leap", "to lip", "bondir", 8],
+["insect", "IN-sèkt", "insecte", 8],
+["cactus", "KAK-teus", "cactus", 8],
+["thorn", "thorn", "épine", 8],
+["to attack", "to e-TAK", "attaquer", 8],
+["protection", "pro-TEK-ch’n", "protection", 8],
+["roof", "rouf", "toit", 9],
+["to evaporate", "to i-VA-po-réït", "s’évaporer", 9],
+["broken", "BRÔ-k’n", "cassé", 9],
+["couch", "kaoutch", "canapé", 9],
+["sore", "sor", "courbaturé, endolori", 9],
+["trouble", "TREU-b’l", "ennuis", 9],
+["to groan", "to grôn", "gémir", 9],
+["to wreck", "to rèk", "saccager", 9],
+["stuffing", "STEU-fing", "rembourrage", 9],
+["stationery", "STÉÏ-cho-nè-ri", "papier à lettres", 9],
+["to worry", "to OUEU-ri", "s’inquiéter", 9],
+["tough", "teuf", "costaud, dur", 9],
+["letter", "LÈ-teur", "lettre", 9],
+["to ache", "to éïk", "avoir mal", 10],
+["muscle", "MEU-s’l", "muscle", 10],
+["joint", "djoïnt", "articulation", 10],
+["miracle", "MI-ra-k’l", "miracle", 10],
+["forehead", "FOR-hèd", "front", 10],
+["fossil", "FO-s’l", "fossile", 10],
+["bone", "bôn", "os", 10],
+["outline", "AOUT-laïne", "contour", 10],
+["to rub", "to reub", "frotter", 10],
+["rays", "réïz", "rayons", 10],
+["task", "task", "tâche", 10],
+["cap", "kap", "casquette", 10],
+["to lift", "to lift", "soulever", 10],
+["fair", "fèr", "juste, équitable", 11],
+["blind", "blaïnd", "aveugle", 11],
+["eyesight", "AÏ-saït", "vue (capacité de voir)", 11],
+["leader", "LI-deur", "chef", 11],
+["to survive", "to seur-VAÏV", "survivre", 11],
+["to accept", "to ak-SEPT", "accepter", 11],
+["smug", "smeug", "suffisant, content de soi", 11],
+["to imagine", "to i-MA-djine", "imaginer", 11],
+["to pick on", "to pik on", "s’en prendre à", 11],
+["to slam", "to slam", "cogner, claquer", 11],
+["suffering", "SEU-feu-ring", "souffrance", 11],
+["circle", "SEUR-k’l", "cercle", 12],
+["goal", "gôl", "objectif", 12],
+["veterinarian", "vè-te-ri-NÈ-ri-eun", "vétérinaire", 12],
+["to train", "to tréïn", "dresser, entraîner", 12],
+["dream", "drime", "rêve", 12],
+["to give up", "to guiv eup", "abandonner", 12],
+["to accomplish", "to a-KOM-plich", "accomplir", 12],
+["responsible", "ri-SPON-si-b’l", "responsable", 12],
+["worthless", "OUEURTH-lis", "sans valeur", 12],
+["to mess up", "to mès eup", "gâcher", 12],
+["to glare", "to glèr", "fusiller du regard", 12],
+["to lose track", "to louz trak", "perdre le fil", 13],
+["cloud", "klaoud", "nuage", 13],
+["to glisten", "to GLI-s’n", "briller", 13],
+["to squint", "to skouint", "plisser les yeux", 13],
+["curiosity", "kyou-ri-O-si-ti", "curiosité", 13],
+["to sift", "to sift", "passer au tamis, fouiller", 13],
+["gold", "gôld", "or", 13],
+["to engrave", "to in-GRÉÏV", "graver", 13],
+["pocket", "PO-kit", "poche", 13],
+["junk", "djeunk", "camelote, bric-à-brac", 13],
+["to doubt", "to daout", "douter", 13],
+["to snap", "to snap", "rembarrer, répondre sèchement", 14],
+["to scrape", "to skréïp", "racler", 14],
+["haze", "héïz", "brume", 14],
+["to examine", "to ig-ZA-min", "examiner", 14],
+["freckles", "FRÈ-k’lz", "taches de rousseur", 14],
+["sleeves", "slivz", "manches", 14],
+["to reward", "to ri-OUORD", "récompenser", 14],
+["authority", "o-THO-ri-ti", "autorité", 14],
+["to wiggle", "to OUI-g’l", "remuer", 14],
+["to fill", "to fil", "remplir", 14],
+["pitchfork", "PITCH-fork", "fourche", 15],
+["wheelbarrow", "OUIL-ba-rô", "brouette", 15],
+["to remain", "to ri-MÉÏN", "rester", 15],
+["hidden", "HI-d’n", "caché", 15],
+["microphone", "MAÏ-kro-fône", "micro", 15],
+["paranoid", "PA-ra-noïd", "paranoïaque", 15],
+["toenail", "TÔ-néïl", "ongle d’orteil", 15],
+["to gaze", "to guéïz", "contempler", 15],
+["memory", "MÈ-mo-ri", "mémoire, souvenir", 15],
+["to bury", "to BÈ-ri", "enterrer", 15],
+["hurry", "HEU-ri", "hâte", 15],
+["busted", "BEUS-tid", "cassé (familier)", 16],
+["envelope", "ÈN-ve-lôp", "enveloppe", 16],
+["to sneak", "to snik", "se faufiler", 16],
+["patience", "PÉÏ-chens", "patience", 16],
+["landlord", "LAND-lord", "propriétaire (logement)", 16],
+["to evict", "to i-VIKT", "expulser", 16],
+["odor", "Ô-deur", "odeur", 16],
+["proud", "praoud", "fier", 16],
+["breakthrough", "BRÉÏK-throu", "percée, avancée", 16],
+["nursery rhyme", "NEUR-seu-ri raïm", "comptine", 16],
+["to afford", "to e-FORD", "avoir les moyens", 16],
+["initials", "i-NI-ch’lz", "initiales", 16],
+["to jab", "to djab", "piquer, planter", 17],
+["blood", "bleud", "sang", 17],
+["gash", "gach", "entaille", 17],
+["to collapse", "to ko-LAPS", "s’effondrer", 17],
+["to pass out", "to pass aout", "perdre connaissance", 17],
+["bandage", "BAN-didj", "bandage", 17],
+["wound", "ouound", "blessure", 17],
+["wild", "ouaïld", "sauvage", 17],
+["to widen", "to OUAÏ-d’n", "élargir", 17],
+["supposedly", "seu-PÔ-zid-li", "soi-disant", 17],
+["to knock", "to nok", "cogner, frapper", 17],
+["swollen", "SOUÔ-l’n", "gonflé", 18],
+["to throb", "to throb", "élancer, battre", 18],
+["callused", "KA-leust", "calleux", 18],
+["moisture", "MOÏS-tcheur", "humidité", 18],
+["challenging", "TCHA-lin-djing", "difficile, stimulant", 18],
+["to rock climb", "to rok klaïm", "faire de l’escalade", 18],
+["penetrating", "PÈ-ne-tréï-ting", "perçant", 18],
+["to seal", "to sil", "cacheter", 18],
+["to harden", "to HAR-d’n", "s’endurcir", 18],
+["strength", "strèngth", "force", 18],
+["scary", "SKÈ-ri", "effrayant", 18],
+["mirror", "MI-reur", "miroir", 18],
+["to whisper", "to OUIS-peur", "chuchoter", 19],
+["to sniff", "to snif", "renifler", 19],
+["allergies", "A-leur-djiz", "allergies", 19],
+["jaw", "djo", "mâchoire", 19],
+["dangerous", "DÉÏN-djeu-reus", "dangereux", 19],
+["thankful", "THANK-foul", "reconnaissant", 19],
+["exhaust fumes", "ig-ZOST fioumz", "gaz d’échappement", 19],
+["burlap sack", "BEUR-lap sak", "sac de toile de jute", 19],
+["to toss", "to tos", "lancer", 19],
+["to spill", "to spil", "renverser", 19],
+["to appreciate", "to a-PRI-chi-éït", "apprécier", 19],
+["to cry", "to kraï", "pleurer", 19],
+["condemned", "kon-DEMND", "condamné", 20],
+["dread", "drèd", "effroi, appréhension", 20],
+["barefoot", "BÈR-fout", "pieds nus", 20],
+["remote", "ri-MÔT", "télécommande", 20],
+["nail polish", "néïl PO-lich", "vernis à ongles", 20],
+["venom", "VÈ-nom", "venin", 20],
+["toxic", "TOK-sik", "toxique", 20],
+["to scream", "to skrime", "hurler", 20],
+["to moan", "to môn", "gémir", 20],
+["to twitch", "to touitch", "avoir des spasmes", 20],
+["agony", "A-go-ni", "agonie", 20],
+["cheek", "tchik", "joue", 20],
+["harmless", "HARM-lis", "inoffensif", 20],
+["to strike", "to straïk", "frapper", 20],
+["stranded", "STRAN-did", "abandonné, bloqué", 21],
+["to rescue", "to RÈS-kiou", "secourir", 21],
+["insane", "in-SÉÏN", "fou", 21],
+["refuge", "RÈ-fiouj", "refuge", 21],
+["coiled", "koïld", "enroulé", 21],
+["to warn", "to ouorn", "avertir", 21],
+["to pound", "to paound", "battre fort", 21],
+["to chase", "to tchéïs", "poursuivre", 21],
+["confused", "kon-FIOUZD", "perplexe", 21],
+["amazed", "e-MÉÏZD", "stupéfait", 21],
+["to take the blame", "to téïk dhe bléïm", "endosser la faute", 21],
+["defiance", "di-FAÏ-ens", "défi, rébellion", 22],
+["to memorize", "to MÈ-mo-raïz", "mémoriser", 22],
+["capital letter", "KA-pi-t’l LÈ-teur", "majuscule", 22],
+["lowercase", "LÔ-eur-kéïs", "minuscule", 22],
+["to multiply", "to MEUL-ti-plaï", "multiplier", 22],
+["to divide", "to di-VAÏD", "diviser", 22],
+["to figure out", "to FI-gyeur aout", "comprendre, trouver", 22],
+["to reconsider", "to ri-kon-SI-deur", "reconsidérer", 22],
+["jolt", "djôlt", "secousse, choc", 22],
+["astonishment", "as-TO-nich-ment", "stupéfaction", 22],
+["lipstick", "LIP-stik", "rouge à lèvres", 22],
+["stupid", "STIOU-pid", "stupide", 22],
+["emerald", "È-me-r’ld", "émeraude", 23],
+["to sparkle", "to SPAR-k’l", "scintiller", 23],
+["peach", "pitch", "pêche", 23],
+["to bloom", "to blouum", "fleurir", 23],
+["prize", "praïz", "prix, récompense", 23],
+["to preserve", "to pri-ZEURV", "conserver", 23],
+["jar", "djar", "bocal", 23],
+["schoolteacher", "SKOUL-ti-tcheur", "instituteur, institutrice", 23],
+["leaky", "LI-ki", "qui fuit", 23],
+["hinge", "hindj", "charnière", 23],
+["to brag", "to brag", "se vanter", 23],
+["to row", "to rô", "ramer", 23],
+["to turn down", "to teurn daoun", "refuser", 23],
+["jagged", "DJA-guid", "dentelé, irrégulier", 24],
+["to ladle", "to LÉÏ-d’l", "servir à la louche", 24],
+["to choke", "to tchôk", "étrangler", 24],
+["to gasp", "to gasp", "haleter", 24],
+["handsome", "HAN-s’m", "beau", 24],
+["parched", "partcht", "desséché", 24],
+["nozzle", "NO-z’l", "embout, bec", 24],
+["to splatter", "to SPLA-teur", "éclabousser", 24],
+["to absorb", "to ab-ZORB", "absorber", 24],
+["to shield", "to chiild", "protéger (de la main)", 24],
+["grotesque", "grô-TESK", "grotesque", 24],
+["to shrink", "to chrink", "rétrécir", 24],
+["donkey", "DON-ki", "âne", 25],
+["cart", "kart", "charrette", 25],
+["onion", "EUN-yeun", "oignon", 25],
+["ointment", "OÏNT-ment", "pommade", 25],
+["remedy", "RÈ-me-di", "remède", 25],
+["to cure", "to kyour", "guérir", 25],
+["to resent", "to ri-ZENT", "en vouloir à", 25],
+["to fix", "to fiks", "réparer", 25],
+["to leak", "to lik", "fuir", 25],
+["to wobble", "to OUO-b’l", "branler, vaciller", 25],
+["in exchange for", "in iks-TCHÉÏNDJ for", "en échange de", 25],
+["to admire", "to ad-MAÏ-eur", "admirer", 25],
+["to punish", "to PEU-nich", "punir", 25],
+["mob", "mob", "foule hostile", 26],
+["to rip", "to rip", "arracher", 26],
+["sheriff", "CHÈ-rif", "shérif", 26],
+["drunk", "dreunk", "ivre", 26],
+["hanging", "HANG-ing", "pendaison", 26],
+["to wriggle", "to RI-g’l", "se tortiller", 26],
+["equal", "I-kouel", "égal", 26],
+["to hitch", "to hitch", "atteler", 26],
+["rope", "rôp", "corde", 26],
+["to wade", "to ouéïd", "patauger", 26],
+["to smash", "to smach", "fracasser, percuter", 26],
+["to slap", "to slap", "gifler", 26],
+["to destroy", "to dis-TROÏ", "détruire", 26],
+["sparingly", "SPÈR-ing-li", "avec parcimonie", 27],
+["to mock", "to mok", "se moquer", 27],
+["to deliver", "to di-LI-veur", "livrer", 27],
+["slave", "sléïv", "esclave", 27],
+["swelling", "SOUÈ-ling", "gonflement", 27],
+["puffy", "PEU-fi", "boursouflé", 27],
+["scar", "skar", "cicatrice", 27],
+["vile", "vaïl", "répugnant", 27],
+["substance", "SEUB-stans", "substance", 27],
+["to unscrew", "to eun-SKROU", "dévisser", 27],
+["lousy", "LAOU-zi", "nul, minable", 27],
+["to risk", "to risk", "risquer", 27],
+["ghost town", "gôst taoun", "ville fantôme", 28],
+["abandoned", "a-BAN-dend", "abandonné", 28],
+["to echo", "to È-kô", "résonner", 28],
+["blurry", "BLEU-ri", "flou", 28],
+["loot", "lout", "butin", 28],
+["to yawn", "to yon", "bâiller", 28],
+["to rummage", "to REU-midj", "fouiller", 28],
+["drought", "draout", "sécheresse", 28],
+["livestock", "LAÏV-stok", "bétail", 28],
+["desperate", "DÈS-pe-rit", "désespéré", 28],
+["to shatter", "to CHA-teur", "voler en éclats", 28],
+["scraggly", "SKRAG-li", "ébouriffé", 28],
+["humid", "HIOU-mid", "humide", 29],
+["drenched", "drentcht", "trempé", 29],
+["thunder", "THEUN-deur", "tonnerre", 29],
+["lightning", "LAÏT-ning", "éclair", 29],
+["storm", "storm", "orage", 29],
+["peak", "pik", "sommet", 29],
+["fist", "fist", "poing", 29],
+["thumb", "theum", "pouce", 29],
+["delirious", "di-LI-ri-eus", "délirant", 29],
+["angel", "ÉÏN-djel", "ange", 29],
+["ark", "ark", "arche", 29],
+["frizzy", "FRI-zi", "crépu", 29],
+["birthday", "BEURTH-déï", "anniversaire", 30],
+["to cut in line", "to keut in laïn", "doubler dans la file", 30],
+["to adjust", "to a-DJEUST", "s’adapter", 30],
+["harsh", "harch", "dur, rude", 30],
+["to deprive", "to di-PRAÏV", "priver", 30],
+["awkward", "O-keuoud", "mal à l’aise, maladroit", 30],
+["to jut", "to djeut", "dépasser, saillir", 30],
+["whip", "ouip", "fouet", 30],
+["favor", "FÉÏ-veur", "service, faveur", 30],
+["to insult", "to in-SEULT", "insulter", 30],
+["to shove", "to cheuv", "bousculer", 30],
+["to deserve", "to di-ZEURV", "mériter", 30],
+["lesson", "LÈ-s’n", "leçon", 30],
+["angrily", "ANG-gri-li", "avec colère", 31],
+["to convince", "to kon-VINS", "convaincre", 31],
+["urge", "eurdj", "forte envie, pulsion", 31],
+["slit", "slit", "fente", 31],
+["ward of the state", "ouord ov dhe stéït", "pupille de l’État", 31],
+["social worker", "SÔ-ch’l OUEUR-keur", "assistant social", 31],
+["to erase", "to i-RÉÏS", "effacer", 31],
+["records", "RÈ-kordz", "dossiers, archives", 31],
+["to require", "to ri-KOUAÏ-eur", "exiger", 31],
+["to expect", "to iks-PEKT", "s’attendre à", 31],
+["to fidget", "to FI-djit", "s’agiter", 32],
+["deserted", "di-ZEUR-tid", "désert, abandonné", 32],
+["alarm", "a-LARM", "alarme", 32],
+["ignition", "ig-NI-ch’n", "contact (de voiture)", 32],
+["gas pedal", "gas PÈ-d’l", "accélérateur", 32],
+["to rev", "to rèv", "emballer le moteur", 32],
+["gear", "guir", "vitesse (de voiture)", 32],
+["to lurch", "to leurtch", "faire une embardée", 32],
+["airbag", "ÈR-bag", "airbag", 32],
+["lopsided", "LOP-saï-did", "de travers", 32],
+["to dangle", "to DANG-g’l", "pendre", 32],
+["to accelerate", "to ak-SÈ-le-réït", "accélérer", 32],
+["systematic", "sis-te-MA-tik", "systématique", 33],
+["random", "RAN-dom", "aléatoire", 33],
+["cluster", "KLEUS-teur", "groupe, amas", 33],
+["cautious", "KO-cheus", "prudent", 33],
+["frustration", "freus-TRÉÏ-ch’n", "frustration", 33],
+["mercy", "MEUR-si", "pitié", 33],
+["to beg", "to bèg", "supplier", 33],
+["to calm down", "to kam daoun", "se calmer", 33],
+["lottery", "LO-te-ri", "loterie", 33],
+["encounter", "in-KAOUN-teur", "rencontre", 33],
+["halfway", "HAF-ouéï", "à mi-chemin", 33],
+["mirage", "mi-RAJ", "mirage", 34],
+["to shimmer", "to CHI-meur", "miroiter", 34],
+["ridge", "ridj", "crête", 34],
+["man-made", "man-MÉÏD", "artificiel", 34],
+["upside down", "EUP-saïd daoun", "à l’envers", 34],
+["to drown", "to draoun", "se noyer", 34],
+["tunnel", "TEU-n’l", "tunnel", 34],
+["to stir", "to steur", "remuer", 34],
+["peeled", "pild", "écaillé, décollé", 34],
+["faded", "FÉÏ-did", "décoloré, passé", 34],
+["to encourage", "to in-KEU-ridj", "encourager", 34],
+["rotten", "RO-t’n", "pourri", 35],
+["sunken", "SEUNG-k’n", "creux, enfoncé", 35],
+["raspy", "RAS-pi", "rauque", 35],
+["sheepishly", "CHI-pich-li", "d’un air penaud", 35],
+["to squeeze", "to skouiz", "se faufiler, presser", 35],
+["to lick", "to lik", "lécher", 35],
+["bacteria", "bak-TI-ri-a", "bactéries", 35],
+["mushy", "MEU-chi", "pâteux, en bouillie", 35],
+["tangy", "TANG-i", "acidulé, piquant", 35],
+["to shiver", "to CHI-veur", "frissonner", 35],
+["vowel", "VAOU-el", "voyelle", 35],
+["consonant", "KON-so-nent", "consonne", 35],
+["gravity", "GRA-vi-ti", "gravité", 36],
+["to clutch", "to kleutch", "agripper", 36],
+["to distract", "to dis-TRAKT", "distraire", 36],
+["frail", "fréïl", "frêle", 36],
+["to tremble", "to TRÈM-b’l", "trembler", 36],
+["ledge", "lèdj", "rebord, corniche", 36],
+["cliff", "klif", "falaise", 36],
+["boost", "bouust", "coup de pouce", 36],
+["exhausted", "ig-ZOS-tid", "épuisé", 36],
+["grave", "gréïv", "tombe", 36],
+["to sound out", "to saound aout", "déchiffrer à voix haute", 36],
+["search party", "seurtch PAR-ti", "équipe de recherche", 36],
+["rut", "reut", "ornière, sillon", 36],
+["steep", "stip", "raide", 37],
+["altitude", "AL-ti-tioud", "altitude", 37],
+["swarm", "souorm", "essaim", 37],
+["gnat", "nat", "moucheron", 37],
+["weeds", "ouidz", "mauvaises herbes", 37],
+["vine", "vaïne", "liane, vigne", 37],
+["thorny", "THOR-ni", "épineux", 37],
+["weary", "OUI-ri", "las, fatigué", 37],
+["to swat", "to souot", "écraser d’une tape", 37],
+["to double over", "to DEU-b’l Ô-veur", "se plier en deux", 37],
+["bug", "beug", "insecte", 37],
+["to throw up", "to thrô eup", "vomir", 37],
+["forearm", "FOR-arm", "avant-bras", 38],
+["to stoop", "to stoup", "se pencher", 38],
+["precipice", "PRÈ-si-pis", "à-pic, précipice", 38],
+["despair", "di-SPÈR", "désespoir", 38],
+["gully", "GEU-li", "ravin", 38],
+["ditch", "ditch", "fossé", 38],
+["soggy", "SO-gui", "détrempé", 38],
+["mud", "meud", "boue", 38],
+["to scoop", "to skoup", "puiser, ramasser", 38],
+["to peel", "to pil", "éplucher", 38],
+["foul", "faoul", "infect", 38],
+["meadow", "MÈ-dô", "prairie", 39],
+["layered", "LÉÏ-eurd", "en couches", 39],
+["streaked", "strikt", "strié", 39],
+["tower", "TAOU-eur", "tour", 39],
+["to lap up", "to lap eup", "laper", 39],
+["to struggle", "to STREU-g’l", "lutter, se débattre", 39],
+["to comprehend", "to kom-pri-HEND", "comprendre", 39],
+["confession", "kon-FÈ-ch’n", "aveu", 39],
+["to relax", "to ri-LAKS", "se détendre", 39],
+["fault", "folt", "faute", 39],
+["generations", "dje-ne-RÉÏ-ch’nz", "générations", 39],
+["to wonder", "to OUEUN-deur", "se demander", 40],
+["root", "rout", "racine", 40],
+["mule", "miyoul", "mule", 40],
+["fever", "FI-veur", "fièvre", 40],
+["quack", "kouak", "charlatan", 40],
+["leech", "litch", "sangsue", 40],
+["tonic", "TO-nik", "tonique, élixir", 40],
+["to snicker", "to SNI-keur", "ricaner", 40],
+["butcher", "BOU-tcheur", "boucher", 40],
+["charity", "TCHA-ri-ti", "charité", 40],
+["change", "tchéïndj", "monnaie (rendue)", 40],
+["feebly", "FI-bli", "faiblement", 40],
+["murky", "MEUR-ki", "trouble, boueux", 41],
+["to contaminate", "to kon-TA-mi-néït", "contaminer", 41],
+["layer", "LÉÏ-eur", "couche", 41],
+["uniform", "YOU-ni-form", "uniforme", 41],
+["display", "di-SPLÉÏ", "vitrine, exposition", 41],
+["to pretend", "to pri-TEND", "faire semblant", 41],
+["to fit", "to fit", "aller (à la taille)", 41],
+["to reach in", "to ritch in", "passer la main dedans", 41],
+["sundial", "SEUN-daï-eul", "cadran solaire", 42],
+["to sprout", "to spraout", "germer, pousser", 42],
+["to rot", "to rot", "pourrir", 42],
+["to freeze", "to friz", "geler", 42],
+["petal", "PÈ-t’l", "pétale", 42],
+["to flutter", "to FLEU-teur", "voleter", 42],
+["glittering", "GLI-teu-ring", "scintillant", 42],
+["coincidence", "ko-IN-si-dens", "coïncidence", 42],
+["fugitive", "FYOU-dji-tiv", "fugitif", 42],
+["identity", "aï-DEN-ti-ti", "identité", 42],
+["treasure", "TRÈ-jeur", "trésor", 42],
+["to stink", "to stink", "puer", 42],
+["crib", "krib", "lit de bébé", 43],
+["to clap", "to klap", "taper dans les mains", 43],
+["hint", "hint", "indice", 43],
+["to squeak", "to skouik", "grincer", 43],
+["inexplicable", "in-ik-SPLI-ka-b’l", "inexplicable", 43],
+["to dunk", "to deunk", "plonger", 43],
+["to slide", "to slaïd", "glisser", 43],
+["to retrieve", "to ri-TRIV", "récupérer", 43],
+["camel", "KA-m’l", "chameau", 43],
+["challenge", "TCHA-lindj", "défi", 43],
+["sliver", "SLI-veur", "mince croissant, éclat", 44],
+["to stumble", "to STEUM-b’l", "trébucher", 44],
+["to gag", "to gag", "avoir un haut-le-cœur", 44],
+["flashlight", "FLACH-laït", "lampe torche", 44],
+["pebble", "PÈ-b’l", "caillou", 44],
+["to cave in", "to kéïv in", "s’effondrer", 44],
+["precarious", "pri-KÈ-ri-eus", "précaire", 44],
+["latch", "latch", "loquet", 44],
+["suitcase", "SOUT-kéïs", "valise", 44],
+["to wedge", "to ouèdj", "coincer", 44],
+["to budge", "to beudj", "bouger", 44],
+["leather", "LÈ-dheur", "cuir", 44],
+["beam", "bime", "faisceau", 45],
+["to bob", "to bob", "se balancer", 45],
+["pajamas", "pa-DJA-maz", "pyjama", 45],
+["to scramble", "to SKRAM-b’l", "se hâter, grimper", 45],
+["commotion", "ko-MÔ-ch’n", "agitation", 45],
+["to suppress", "to seu-PRÈS", "réprimer", 45],
+["nest", "nèst", "nid", 45],
+["claws", "klos", "griffes", 45],
+["statue", "STA-tchou", "statue", 45],
+["to illuminate", "to i-LOU-mi-néït", "éclairer", 45],
+["helpless", "HÈLP-lis", "impuissant", 45],
+["to scurry", "to SKEU-ri", "se précipiter", 46],
+["to flinch", "to flinch", "tressaillir", 46],
+["to release", "to ri-LIS", "libérer", 46],
+["investigation", "in-VÈS-ti-GÉÏ-ch’n", "enquête", 46],
+["rigid", "RI-djid", "raide", 46],
+["strenuous", "STRÈN-you-eus", "éprouvant", 46],
+["nightmare", "NAÏT-mèr", "cauchemar", 46],
+["perched", "peurtcht", "perché", 46],
+["snowsuit", "SNÔ-sout", "combinaison de neige", 46],
+["mitten", "MI-t’n", "moufle", 46],
+["exaggerated", "ig-ZA-dje-réï-tid", "exagéré", 47],
+["stark", "stark", "cru, dur", 47],
+["to suggest", "to seug-DJEST", "suggérer", 47],
+["obviously", "OB-vi-eus-li", "évidemment", 47],
+["lack of sleep", "lak ov slip", "manque de sommeil", 47],
+["hysterical", "his-TÈ-ri-k’l", "hystérique", 48],
+["jurisdiction", "djour-is-DIK-ch’n", "juridiction", 48],
+["witness", "OUIT-nis", "témoin", 48],
+["detainee", "dé-téï-NI", "détenu", 48],
+["outraged", "AOUT-rédjd", "outré", 48],
+["to misplace", "to mis-PLÉÏS", "égarer", 48],
+["urgency", "EUR-djen-si", "urgence", 48],
+["souvenir", "sou-ve-NIR", "souvenir (objet)", 48],
+["attorney general", "a-TEUR-ni DJÈ-ne-r’l", "procureur général", 48],
+["to borrow", "to BO-rô", "emprunter", 48],
+["to assume", "to a-SIOUM", "supposer", 48],
+["indefinitely", "in-DÈ-fi-nit-li", "indéfiniment", 48],
+["to anchor", "to ANG-keur", "ancrer", 49],
+["bloodstream", "BLEUD-strime", "circulation sanguine", 49],
+["patent attorney", "PA-tent a-TEUR-ni", "avocat en brevets", 49],
+["workshop", "OUEURK-chop", "atelier", 49],
+["to eliminate", "to i-LI-mi-néït", "éliminer", 49],
+["sample", "SAM-p’l", "échantillon", 49],
+["briefcase", "BRIF-kéïs", "mallette", 49],
+["to investigate", "to in-VÈS-ti-guéït", "enquêter", 49],
+["shame", "chéïm", "honte", 49],
+["backseat", "bak-SIT", "siège arrière", 49],
+["tedious", "TI-di-eus", "fastidieux", 50],
+["to insist", "to in-SIST", "insister", 50],
+["jewels", "DJOU-eulz", "bijoux", 50],
+["millionaire", "mil-yo-NÈR", "millionnaire", 50],
+["laboratory", "LA-bro-ta-ri", "laboratoire", 50],
+["commercial", "ko-MEUR-ch’l", "publicité", 50],
+["to neutralize", "to NIOU-tra-laïz", "neutraliser", 50],
+["to cheer", "to tchir", "applaudir, acclamer", 50],
+["to wink", "to ouink", "cligner de l’œil", 50],
+["to blush", "to bleuch", "rougir", 50],
+["weathered", "OUÈ-dheurd", "buriné", 50],
+["subtle", "SEU-t’l", "subtil", 50],
+["to hum", "to heum", "fredonner", 50]
+];
+var state={filter:"all",frFirst:false,shuffled:false,order:DATA.map(function(_,i){return i})};
+var grid=document.getElementById("grid"),filters=document.getElementById("filters"),count=document.getElementById("count");
+
+function faceHTML(cls,suit,main,sub,tag,rank){
+  var s=SUITS[suit],r=s.red?" red":"";
+  var corner='<span class="corner'+r+' ';
+  var c=corner+'tl"><span>'+rank+'</span><small>'+s.sym+'</small></span>'+corner+'br"><span>'+rank+'</span><small>'+s.sym+'</small></span>';
+  return '<span class="face '+cls+'">'+c+'<span class="pip'+r+'">'+s.sym+'</span><span><span class="word">'+main+'</span>'+
+    (sub?'<span class="pron">'+sub+'</span>':'')+(tag?'<span class="tag">'+tag+'</span>':'')+'</span></span>';
+}
+function render(){
+  var html="",n=0,last=0;
+  state.order.forEach(function(i){
+    var d=DATA[i];
+    if(state.filter!=="all"&&String(d[3])!==state.filter)return;
+    n++;
+    if(state.filter==="all"&&!state.shuffled&&d[3]!==last){last=d[3];html+='<h2 class="chap">Chapitre '+d[3]+'</h2>';}
+    var su=SUITKEYS[(d[3]-1)%4],tag="Chapitre "+d[3],rank=d[0].replace(/^(to|the)\s+/,"").charAt(0).toUpperCase();
+    var inner=state.frFirst?faceHTML("front",su,d[2],"",tag,rank)+faceHTML("back",su,d[0],d[1],"",rank)
+      :faceHTML("front",su,d[0],d[1],tag,rank)+faceHTML("back",su,d[2],d[0],"",rank);
+    html+='<div class="cw"><button class="card" type="button" aria-pressed="false" aria-label="Carte '+d[0]+'">'+
+      '<span class="in">'+inner+'</span></button><button class="spk" type="button" data-i="'+i+'" aria-label="Écouter '+d[0]+'">🔊</button></div>';
+  });
+  grid.innerHTML=html;
+  count.textContent=n+" cartes";
+}
+function buildFilters(){
+  var h='<button class="chip" type="button" data-f="all" aria-pressed="'+(state.filter==="all")+'">Toutes</button>';
+  for(var c=1;c<=50;c++)h+='<button class="chip" type="button" data-f="'+c+'" aria-pressed="'+(String(c)===state.filter)+'">Chap. '+c+'</button>';
+  filters.innerHTML=h;
+}
+filters.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  state.filter=b.dataset.f;buildFilters();render();
+});
+grid.addEventListener("click",function(e){
+  var c=e.target.closest(".card");if(!c)return;
+  var on=c.classList.toggle("flipped");c.setAttribute("aria-pressed",on);
+  if(autoSound)speak(DATA[c.parentNode.querySelector(".spk").dataset.i][0]);
+});
+document.getElementById("shuffle").addEventListener("click",function(){
+  var o=state.order;
+  state.shuffled=true;for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=o[i];o[i]=o[j];o[j]=t}
+  render();
+});
+document.getElementById("mode").addEventListener("click",function(){
+  state.frFirst=!state.frFirst;this.setAttribute("aria-pressed",state.frFirst);
+  this.textContent=state.frFirst?"Voir l’anglais d’abord":"Voir le français d’abord";render();
+});
+document.getElementById("reset").addEventListener("click",function(){state.shuffled=false;state.order=DATA.map(function(_,i){return i});render();});
+var autoSound=true,canSpeak="speechSynthesis" in window;
+if(!canSpeak)document.body.classList.add("nosound");
+function speak(text){
+  if(!canSpeak)return;
+  try{
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";u.rate=.85;
+    var v=speechSynthesis.getVoices().filter(function(x){return /^en[-_]US/i.test(x.lang)});
+    if(v.length)u.voice=v[0];
+    speechSynthesis.speak(u);
+  }catch(err){}
+}
+grid.addEventListener("click",function(e){
+  var b=e.target.closest(".spk");
+  if(b)speak(DATA[b.dataset.i][0]);
+});
+document.getElementById("auto").addEventListener("click",function(){
+  autoSound=!autoSound;this.setAttribute("aria-pressed",autoSound);
+});
+
+var GR=[["1. Le prétérit (action passée terminée)", "Pour une action finie dans le passé. Verbes réguliers : on ajoute -ed (walk → walked). Verbes irréguliers : à apprendre par cœur, comme dig → dug, steal → stole, run → ran, fall → fell, find → found, take → took, bite → bit, drink → drank, go → went, give → gave.", [["She dug a deep hole.", "Elle a creusé un trou profond."], ["We found an old key.", "Nous avons trouvé une vieille clé."], ["He walked home alone.", "Il est rentré à pied, seul."]]], ["2. Questions et négations : do, does, did", "On utilise do / does au présent et did au passé, suivis du verbe sans « to ». Au passé, le verbe ne prend plus de -ed : did marque déjà le passé.", [["Do you like onions?", "Aimes-tu les oignons ?"], ["He doesn’t drink coffee.", "Il ne boit pas de café."], ["Did they open the box?", "Ont-ils ouvert la boîte ?"], ["We didn’t know the answer.", "Nous ne connaissions pas la réponse."]]], ["3. Le présent progressif : be + -ing", "Pour une action en train de se dérouler maintenant. On conjugue be (am, is, are) et on ajoute -ing au verbe.", [["I am reading a book.", "Je suis en train de lire un livre."], ["They are digging in the sun.", "Ils creusent sous le soleil."], ["It isn’t raining today.", "Il ne pleut pas aujourd’hui."]]], ["4. There is / there are", "Pour dire qu’il y a quelque chose. There is + singulier, there are + pluriel. Au passé : there was / there were. Dans les négations, on emploie souvent any.", [["There is a lake near here.", "Il y a un lac près d’ici."], ["There are two beds in the tent.", "Il y a deux lits dans la tente."], ["There wasn’t any water.", "Il n’y avait pas d’eau."]]], ["5. Used to : une habitude passée", "used to + verbe : quelque chose qui se faisait ou existait avant, mais plus maintenant. Ça se prononce « youst tou ». Attention : be used to + -ing veut dire « être habitué à ».", [["I used to play soccer.", "Avant, je jouais au foot."], ["There used to be a bakery here.", "Il y avait une boulangerie ici."], ["She is used to waking up early.", "Elle est habituée à se lever tôt."]]], ["6. Comparatif et superlatif", "Adjectif court : -er than et the -est (hot → hotter → the hottest ; on double la consonne). Adjectif long : more … than et the most …. Irréguliers : good → better → the best, bad → worse → the worst.", [["This hole is deeper than that one.", "Ce trou est plus profond que celui-là."], ["It is the most difficult exercise.", "C’est l’exercice le plus difficile."], ["Her English is better than mine.", "Son anglais est meilleur que le mien."]]], ["7. Les verbes modaux", "can, must, should, may, will sont suivis du verbe sans « to ». must = obligation forte ; have to = obligation qui vient d’ailleurs ; should = conseil ; mustn’t = interdit ; don’t have to = pas obligé (ce n’est pas un interdit).", [["You should drink more water.", "Tu devrais boire plus d’eau."], ["You mustn’t touch it.", "Tu ne dois pas y toucher."], ["We don’t have to leave early.", "Nous ne sommes pas obligés de partir tôt."]]], ["8. Verbe + to… ou verbe + -ing", "Avec want, decide, hope, need : on met to + verbe. Avec enjoy, keep, finish, avoid : on met le verbe en -ing. Ces listes s’apprennent peu à peu avec l’habitude.", [["I want to learn English.", "Je veux apprendre l’anglais."], ["She enjoys reading.", "Elle aime lire."], ["They kept walking.", "Ils ont continué à marcher."], ["He decided to stay.", "Il a décidé de rester."]]], ["9. Le passif : be + participe passé", "Pour parler de ce qui arrive à quelqu’un ou à quelque chose, sans insister sur qui agit. On met be au bon temps, puis le participe passé. Pour dire par qui : by.", [["The box was found by a boy.", "La boîte a été trouvée par un garçon."], ["The shoes were stolen.", "Les chaussures ont été volées."], ["English is spoken here.", "On parle anglais ici."]]], ["10. Le present perfect : have / has + participe passé", "Pour lier le passé au présent : une expérience (ever, never), un résultat actuel, ou une durée avec for / since. On ne l’emploie pas avec une date passée précise (yesterday, in 2010).", [["I have lost my keys.", "J’ai perdu mes clés (et je ne les ai pas)."], ["Have you ever seen a rattlesnake?", "As-tu déjà vu un serpent à sonnette ?"], ["She has lived here for three years.", "Elle habite ici depuis trois ans."]]], ["11. Les phrases avec « if »", "If + présent → will + verbe : une situation réelle ou possible. If + passé → would + verbe : une situation imaginaire ou peu probable.", [["If it rains, we will stay home.", "S’il pleut, nous resterons à la maison."], ["If I had a boat, I would cross the lake.", "Si j’avais un bateau, je traverserais le lac."]]], ["12. L’anglais parlé (dialogues du livre)", "Dans les dialogues, les personnages parlent de façon familière. À comprendre, mais à éviter à l’écrit formel : ain’t (= isn’t, aren’t, haven’t…), gonna (= going to), wanna (= want to), gotta (= have got to), ’cause (= because).", [["I ain’t scared.", "J’ai pas peur."], ["I’m gonna sleep.", "Je vais dormir."], ["You gotta try it.", "Faut que tu essaies."]]]];
+document.getElementById("gr").innerHTML=GR.map(function(g){
+  return '<details><summary>'+g[0]+'</summary><p class="gt">'+g[1]+'</p><ul>'+
+    g[2].map(function(x){return '<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>'}).join("")+'</ul></details>';
+}).join("");
+
+var VB=[["be", "was / were", "been", "être"], ["become", "became", "become", "devenir"], ["begin", "began", "begun", "commencer"], ["bite", "bit", "bitten", "mordre"], ["break", "broke", "broken", "casser"], ["bring", "brought", "brought", "apporter"], ["buy", "bought", "bought", "acheter"], ["catch", "caught", "caught", "attraper"], ["choose", "chose", "chosen", "choisir"], ["come", "came", "come", "venir"], ["cost", "cost", "cost", "coûter"], ["cut", "cut", "cut", "couper"], ["dig", "dug", "dug", "creuser"], ["do", "did", "done", "faire"], ["draw", "drew", "drawn", "dessiner"], ["drink", "drank", "drunk", "boire"], ["drive", "drove", "driven", "conduire"], ["eat", "ate", "eaten", "manger"], ["fall", "fell", "fallen", "tomber"], ["feed", "fed", "fed", "nourrir"], ["feel", "felt", "felt", "ressentir"], ["fight", "fought", "fought", "se battre"], ["find", "found", "found", "trouver"], ["fly", "flew", "flown", "voler (dans les airs)"], ["forget", "forgot", "forgotten", "oublier"], ["get", "got", "got / gotten", "obtenir, devenir"], ["give", "gave", "given", "donner"], ["go", "went", "gone", "aller"], ["grow", "grew", "grown", "grandir, pousser"], ["hang", "hung", "hung", "accrocher, pendre"], ["have", "had", "had", "avoir"], ["hear", "heard", "heard", "entendre"], ["hide", "hid", "hidden", "cacher"], ["hit", "hit", "hit", "frapper"], ["hold", "held", "held", "tenir"], ["hurt", "hurt", "hurt", "faire mal"], ["keep", "kept", "kept", "garder"], ["know", "knew", "known", "savoir, connaître"], ["lead", "led", "led", "mener"], ["leave", "left", "left", "partir, laisser"], ["let", "let", "let", "laisser, permettre"], ["lie", "lay", "lain", "être allongé"], ["lose", "lost", "lost", "perdre"], ["make", "made", "made", "faire, fabriquer"], ["meet", "met", "met", "rencontrer"], ["pay", "paid", "paid", "payer"], ["put", "put", "put", "mettre"], ["read", "read", "read", "lire (passé : se dit « rèd »)"], ["ride", "rode", "ridden", "monter (cheval, vélo)"], ["run", "ran", "run", "courir"], ["say", "said", "said", "dire"], ["see", "saw", "seen", "voir"], ["send", "sent", "sent", "envoyer"], ["shake", "shook", "shaken", "secouer"], ["shoot", "shot", "shot", "tirer (arme)"], ["shut", "shut", "shut", "fermer"], ["sing", "sang", "sung", "chanter"], ["sit", "sat", "sat", "s’asseoir"], ["sleep", "slept", "slept", "dormir"], ["slide", "slid", "slid", "glisser"], ["speak", "spoke", "spoken", "parler"], ["spend", "spent", "spent", "dépenser, passer (du temps)"], ["spit", "spat", "spat", "cracher"], ["stand", "stood", "stood", "se tenir debout"], ["steal", "stole", "stolen", "voler (dérober)"], ["strike", "struck", "struck", "frapper"], ["swim", "swam", "swum", "nager"], ["take", "took", "taken", "prendre"], ["teach", "taught", "taught", "enseigner"], ["tear", "tore", "torn", "déchirer"], ["tell", "told", "told", "dire, raconter"], ["think", "thought", "thought", "penser"], ["throw", "threw", "thrown", "jeter, lancer"], ["wake", "woke", "woken", "se réveiller"], ["wear", "wore", "worn", "porter (un vêtement)"], ["win", "won", "won", "gagner"], ["write", "wrote", "written", "écrire"]];
+var GQ=[["Yesterday, he ___ a big hole.", ["dug", "digged", "dig", "has dug"], 0, "dig est irrégulier : dig → dug → dug."], ["___ you like onions?", ["Do", "Does", "Did", "Are"], 0, "Avec you au présent, on utilise do."], ["She ___ drink coffee. (elle ne boit pas)", ["doesn’t", "don’t", "isn’t", "not"], 0, "À la 3e personne du singulier : doesn’t + verbe."], ["They are ___ in the sun.", ["digging", "dig", "dug", "to dig"], 0, "Présent progressif : be + verbe en -ing."], ["There ___ two beds in the tent.", ["are", "is", "am", "be"], 0, "Pluriel (two beds) : there are."], ["I ___ play soccer when I was a kid.", ["used to", "use to", "am used to", "using to"], 0, "used to + verbe : une habitude passée."], ["She is used to ___ up early.", ["waking", "wake", "woke", "to wake"], 0, "be used to + -ing : être habitué à."], ["This hole is ___ than that one.", ["deeper", "more deep", "deepest", "deep"], 0, "Adjectif court : -er than."], ["It is the ___ difficult exercise.", ["most", "more", "much", "very"], 0, "Superlatif d’un adjectif long : the most + adjectif."], ["Her English is ___ than mine.", ["better", "gooder", "more good", "best"], 0, "Comparatif irrégulier : good → better."], ["You ___ touch it! (c’est interdit)", ["mustn’t", "don’t have to", "should", "can"], 0, "mustn’t exprime l’interdiction."], ["We ___ leave early. (rien ne nous y oblige)", ["don’t have to", "mustn’t", "can’t", "shouldn’t"], 0, "don’t have to = pas obligé, ce n’est pas un interdit."], ["I want ___ English.", ["to learn", "learning", "learn", "learned"], 0, "want + to + verbe."], ["She enjoys ___.", ["reading", "to read", "read", "reads"], 0, "enjoy + verbe en -ing."], ["The shoes ___ stolen.", ["were", "was", "did", "have"], 0, "Passif au passé avec un pluriel : were + participe passé."], ["English ___ here. (on parle anglais ici)", ["is spoken", "speaks", "is speaking", "spoken"], 0, "Passif au présent : is + participe passé."], ["I ___ lost my keys.", ["have", "am", "did", "was"], 0, "Present perfect : have + participe passé."], ["Have you ___ seen a rattlesnake?", ["ever", "yesterday", "ago", "last year"], 0, "ever se place avec le present perfect pour une expérience."], ["She has lived here ___ three years.", ["for", "since", "ago", "in"], 0, "for + durée ; since + point de départ."], ["If it rains, we ___ stay home.", ["will", "would", "are", "did"], 0, "If + présent → will + verbe."], ["If I had a boat, I ___ cross the lake.", ["would", "will", "did", "am"], 0, "If + passé → would + verbe."], ["I ___ scared. (familier : je ne suis pas)", ["ain’t", "don’t", "doesn’t", "haven’t"], 0, "ain’t remplace isn’t, aren’t ou am not dans la langue familière."], ["Did they ___ the box?", ["open", "opened", "opening", "opens"], 0, "Après did, le verbe reste à l’infinitif sans to."], ["He ___ the truck into a hole.", ["drove", "drived", "driven", "drive"], 0, "drive est irrégulier : drive → drove → driven."]];
+function renderVerbs(){
+  var q=document.getElementById("vs").value.trim().toLowerCase(),n=0,h="";
+  VB.forEach(function(v,i){
+    if(q&&v[0].indexOf(q)<0&&v[3].toLowerCase().indexOf(q)<0)return;
+    n++;h+='<tr><td>'+v[0]+'</td><td>'+v[1]+'</td><td>'+v[2]+'</td><td>'+v[3]+'</td><td><button type="button" data-i="'+i+'" aria-label="Écouter '+v[0]+'">🔊</button></td></tr>';
+  });
+  document.getElementById("vb").innerHTML=h;
+  document.getElementById("vcount").textContent=n+" verbes";
+}
+document.getElementById("vs").addEventListener("input",renderVerbs);
+document.getElementById("vb").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var v=VB[b.dataset.i];speak(v[0]+", "+v[1].replace(" / ",", ")+", "+v[2].replace(" / ",", "));
+});
+renderVerbs();
+
+var Q={list:[],i:0,score:0,dir:"en",done:false};
+var qbox=document.getElementById("qbox"),qch=document.getElementById("qch"),qmode=document.getElementById("qmode"),qdir=document.getElementById("qdir");
+qch.innerHTML='<option value="all">Tous les chapitres</option>'+Array.apply(null,Array(50)).map(function(_,k){return '<option value="'+(k+1)+'">Chapitre '+(k+1)+'</option>'}).join("");
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function mkOpts(ans,pool){var o=[ans];shuf(pool.slice()).some(function(t){if(o.indexOf(t)<0)o.push(t);return o.length===4});return shuf(o)}
+function startQuiz(){
+  var m=qmode.value,items=[];
+  qch.hidden=qdir.hidden=(m!=="vocab");
+  if(m==="vocab"){
+    var en=Q.dir==="en";
+    var pool=DATA.filter(function(d){return qch.value==="all"||String(d[3])===qch.value});
+    items=shuf(pool.slice()).slice(0,10).map(function(d){
+      var ans=en?d[2]:d[0];
+      return {tag:"Chapitre "+d[3],prompt:en?d[0]:d[2],sub:en?d[1]:"Trouve le mot anglais",ans:ans,
+        opts:mkOpts(ans,DATA.map(function(x){return en?x[2]:x[0]})),say:d[0],expl:d[0]+" = "+d[2],sayFirst:en};
+    });
+  }else if(m==="verbs"){
+    items=shuf(VB.slice()).slice(0,10).map(function(v){
+      var pp=Math.random()<.5,ans=pp?v[2]:v[1];
+      return {tag:"Verbes irréguliers",prompt:v[0]+" ("+v[3]+")",sub:pp?"Quel est son participe passé ?":"Quel est son prétérit ?",ans:ans,
+        opts:mkOpts(ans,VB.map(function(x){return pp?x[2]:x[1]})),say:v[0]+", "+v[1].replace(" / ",", ")+", "+v[2].replace(" / ",", "),
+        expl:v[0]+" – "+v[1]+" – "+v[2]};
+    });
+  }else{
+    items=shuf(GQ.slice()).slice(0,10).map(function(g){
+      var ans=g[1][g[2]];
+      return {tag:"Grammaire",prompt:g[0],sub:"Choisis la bonne réponse.",ans:ans,opts:shuf(g[1].slice()),say:"",expl:g[3]};
+    });
+  }
+  Q.list=items;Q.i=0;Q.score=0;showQ();
+}
+function showQ(){
+  if(Q.i>=Q.list.length){
+    var n=Q.list.length,m=Q.score>=n*0.8?"Excellent, tu maîtrises ce sujet.":Q.score>=n*0.5?"Bien joué. Refais un quiz pour fixer ce qui t’a échappé.":"Revois les cartes, les verbes ou la grammaire, puis réessaie.";
+    qbox.innerHTML='<p class="qres">'+Q.score+' / '+n+'</p><p>'+m+'</p><button class="qbtn" id="qagain" type="button">Rejouer</button>';
+    return;
+  }
+  var q=Q.list[Q.i];Q.cur=q;Q.done=false;
+  qbox.innerHTML='<p class="qcount">Question '+(Q.i+1)+' sur '+Q.list.length+' · '+q.tag+'</p>'+
+    '<p class="qword">'+q.prompt+'</p><p class="qpron">'+q.sub+'</p>'+
+    q.opts.map(function(o,k){return '<button class="qopt" type="button" data-k="'+k+'">'+o+'</button>'}).join("")+'<div id="qfb"></div>';
+  if(q.sayFirst&&autoSound)speak(q.say);
+}
+qbox.addEventListener("click",function(e){
+  if(e.target.closest("#qagain")){startQuiz();return}
+  if(e.target.closest("#qnext")){Q.i++;showQ();return}
+  var b=e.target.closest(".qopt");if(!b||Q.done)return;
+  Q.done=true;var c=Q.cur,ok=c.opts[b.dataset.k]===c.ans;
+  if(ok)Q.score++;
+  [].forEach.call(qbox.querySelectorAll(".qopt"),function(x){if(c.opts[x.dataset.k]===c.ans)x.classList.add("ok")});
+  if(!ok)b.classList.add("no");
+  document.getElementById("qfb").innerHTML='<p><b>'+(ok?"Bravo !":"Pas tout à fait.")+'</b> '+c.expl+'</p><button class="qbtn" id="qnext" type="button">'+(Q.i+1>=Q.list.length?"Voir le score":"Question suivante")+'</button>';
+  if(c.say)speak(c.say);
+});
+document.getElementById("qstart").addEventListener("click",startQuiz);
+qch.addEventListener("change",startQuiz);
+qmode.addEventListener("change",startQuiz);
+document.getElementById("qdir").addEventListener("click",function(){
+  Q.dir=Q.dir==="en"?"fr":"en";this.setAttribute("aria-pressed",Q.dir==="fr");
+  this.textContent=Q.dir==="en"?"Anglais → français":"Français → anglais";startQuiz();
+});
+var VIEWS={cards:"v-cards",quiz:"v-quiz",verbs:"v-verbs",gram:"v-gram"};
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  Object.keys(VIEWS).forEach(function(k){document.getElementById(VIEWS[k]).hidden=(k!==b.dataset.v)});
+  [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
+  if(b.dataset.v==="quiz")startQuiz();
+});
+buildFilters();render();
+</script>
+</body>
+</html>
