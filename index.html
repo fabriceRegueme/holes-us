@@ -99,6 +99,18 @@ select.chip{appearance:auto;padding:8px 10px}
 .vt button{background:none;border:0;cursor:pointer;font-size:1.05rem}
 #vs{font:500 1rem var(--sans);padding:9px 14px;border-radius:999px;border:1px solid rgba(243,236,216,.4);background:var(--chip);color:var(--ink);min-width:220px}
 #vs::placeholder{color:var(--ink-soft)}
+.cw .kn{position:absolute;top:12px;right:44px;z-index:5;width:28px;height:28px;border-radius:50%;border:1px solid var(--card-edge);background:var(--card);color:#2f7d32;font:700 .9rem var(--sans);cursor:pointer;padding:0}
+.cw .kn.no{right:12px;color:var(--red)}
+.cw.kd .card .face::after{border-color:#2f7d32;border-width:2px}
+.cw.ku .card .face::after{border-color:var(--red);border-width:2px}
+.chap .dn{margin-left:10px;font-size:.8rem;padding:4px 10px}
+.qinput{font:500 1.1rem var(--sans);padding:10px 12px;border-radius:10px;border:1px solid var(--card-edge);width:100%;margin:8px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;max-width:720px}
+.pt{font:700 1rem var(--serif);min-height:84px;padding:8px;border-radius:12px;border:1px solid var(--card-edge);background:var(--felt-2);color:var(--ink);cursor:pointer}
+.pt.o{background:var(--card);color:var(--black)}
+.pt.m{background:#cfe8cf;color:var(--black);border-color:#2f7d32}
+.sc{background:var(--card);color:var(--black);border-radius:12px;padding:14px 18px;margin:0 0 12px;max-width:720px}
+.sc h3{margin:0 0 6px;font-family:var(--serif)}.sc p{margin:0;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.in{transition:none}}
 </style>
 </head>
@@ -110,6 +122,8 @@ select.chip{appearance:auto;padding:8px 10px}
     <button class="chip" type="button" data-v="cards" aria-pressed="true">Cartes</button>
     <button class="chip" type="button" data-v="quiz" aria-pressed="false">Quiz</button>
     <button class="chip" type="button" data-v="verbs" aria-pressed="false">Verbes irréguliers</button>
+    <button class="chip" type="button" data-v="pairs" aria-pressed="false">Paires</button>
+    <button class="chip" type="button" data-v="story" aria-pressed="false">Histoire</button>
     <button class="chip" type="button" data-v="gram" aria-pressed="false">Grammaire</button>
   </nav>
   <div id="v-cards">
@@ -119,15 +133,19 @@ select.chip{appearance:auto;padding:8px 10px}
     <button class="chip" id="mode" type="button" aria-pressed="false">Voir le français d’abord</button>
     <button class="chip" id="reset" type="button">Remettre dans l’ordre</button>
     <button class="chip" id="auto" type="button" aria-pressed="true">Son à la retournée</button>
+    <select id="vacc" class="chip" aria-label="Accent"><option value="en-US">Accent US</option><option value="en-GB">Accent UK</option></select>
+    <select id="vrate" class="chip" aria-label="Vitesse"><option value=".6">Lent</option><option value=".85" selected>Normal</option><option value="1.05">Rapide</option></select>
     <span class="sp"></span>
     <span class="count" id="count" aria-live="polite"></span>
   </div>
+  <p class="count" id="prog"></p>
   <div class="grid" id="grid"></div>
+  <div class="bar" style="margin-top:20px"><button class="chip" id="exp" type="button">Copier la liste du vocabulaire</button><span class="count" id="expm"></span></div>
   <p class="help">Prononciation : « eu » comme dans <em>peur</em>, « dh » = <em>th</em> de <em>the</em> (langue entre les dents), majuscules = syllabe accentuée. Le bouton 🔊 de chaque carte prononce le mot en anglais américain, avec la voix de ton appareil.</p>
 </div>
   <section id="v-quiz" hidden>
     <div class="bar">
-      <select id="qmode" class="chip" aria-label="Type de quiz"><option value="vocab">Vocabulaire</option><option value="verbs">Verbes irréguliers</option><option value="gram">Grammaire</option></select>
+      <select id="qmode" class="chip" aria-label="Type de quiz"><option value="vocab">Vocabulaire</option><option value="verbs">Verbes irréguliers</option><option value="gram">Grammaire</option><option value="review">À revoir</option><option value="listen">Écoute</option><option value="typing">Saisie libre</option><option value="oral">Dire le mot (micro)</option><option value="story">Compréhension</option></select>
       <select id="qch" class="chip" aria-label="Chapitre"></select>
       <button class="chip" id="qdir" type="button" aria-pressed="false">Anglais → français</button>
       <button class="chip" id="qstart" type="button">Nouveau quiz</button>
@@ -138,6 +156,14 @@ select.chip{appearance:auto;padding:8px 10px}
     <p class="sub">Les verbes irréguliers les plus utiles pour lire le livre : infinitif, prétérit, participe passé. Le bouton 🔊 prononce les trois formes.</p>
     <div class="bar"><input id="vs" type="search" placeholder="Chercher un verbe" aria-label="Chercher un verbe"><span class="count" id="vcount"></span></div>
     <div class="vw"><table class="vt"><thead><tr><th>Infinitif</th><th>Prétérit</th><th>Participe</th><th>Français</th><th></th></tr></thead><tbody id="vb"></tbody></table></div>
+  </section>
+  <section id="v-pairs" hidden>
+    <div class="bar"><select id="pch" class="chip" aria-label="Chapitre"></select><button class="chip" id="pnew" type="button">Nouvelle partie</button><span class="count" id="pst" aria-live="polite"></span></div>
+    <div class="pgrid" id="pg"></div>
+  </section>
+  <section id="v-story" hidden>
+    <p class="sub">Résumés en français, écrits avec mes mots. Fais ensuite le quiz « Compréhension » dans l’onglet Quiz.</p>
+    <div id="sm"></div>
   </section>
   <section id="v-gram" hidden>
     <p class="sub">Les points de grammaire utiles pour lire le livre. Touche une règle pour la déplier.</p>
@@ -154,11 +180,11 @@ var SUITS={
 };
 // [anglais, prononciation, français, chapitre]
 var DATA=[
-["lake", "leïk", "lac", 1],
+["lake", "leïk", "lac", 1, ["We swam in the lake.", "Nous avons nagé dans le lac."]],
 ["wasteland", "OUÉÏST-land", "terre désolée, désert", 1],
 ["flat", "flat", "plat", 1],
-["dry", "draï", "sec", 1],
-["shade", "chéïd", "ombre", 1],
+["dry", "draï", "sec", 1, ["The ground is dry.", "Le sol est sec."]],
+["shade", "chéïd", "ombre", 1, ["Let’s sit in the shade.", "Asseyons-nous à l’ombre."]],
 ["temperature", "TEM-pre-tcheur", "température", 1],
 ["degrees", "di-GRIZ", "degrés", 1],
 ["to hover", "to HO-veur", "planer, rester autour de", 1],
@@ -169,30 +195,30 @@ var DATA=[
 ["forbidden", "feur-BI-d’n", "interdit", 1],
 ["the Warden", "dhe OUOR-d’n", "le directeur, la directrice du camp", 1],
 ["to belong to", "to bi-LONG tou", "appartenir à", 1],
-["to dig", "to dig", "creuser", 1],
-["hole", "hôl", "trou", 1],
-["tent", "tent", "tente", 1],
+["to dig", "to dig", "creuser", 1, ["We dig every day.", "Nous creusons chaque jour."]],
+["hole", "hôl", "trou", 1, ["The hole is very deep.", "Le trou est très profond."]],
+["tent", "tent", "tente", 1, ["Our tent is small.", "Notre tente est petite."]],
 ["rattlesnake", "RA-t’l-snéïk", "serpent à sonnette", 1],
 ["scorpion", "SKOR-pi-eune", "scorpion", 1],
-["lizard", "LI-zeurd", "lézard", 1],
+["lizard", "LI-zeurd", "lézard", 1, ["A lizard ran past us.", "Un lézard a filé devant nous."]],
 ["yellow-spotted", "YÈ-lô SPO-tid", "à taches jaunes", 1],
-["to bite", "to baït", "mordre", 1],
+["to bite", "to baït", "mordre", 1, ["Does it bite?", "Est-ce que ça mord ?"]],
 ["bitten", "BI-t’n", "mordu", 1],
 ["to bother", "to BO-dheur", "déranger, embêter", 1],
 ["to recover", "to ri-KO-veur", "se rétablir", 1],
 ["painful", "PÉÏN-foul", "douloureux", 1],
 ["to die", "to daï", "mourir", 1],
-["usually", "YOU-jou-a-li", "d’habitude", 1],
-["always", "OL-ouéïz", "toujours", 1],
+["usually", "YOU-jou-a-li", "d’habitude", 1, ["I usually wake up at six.", "Je me réveille d’habitude à six heures."]],
+["always", "OL-ouéïz", "toujours", 1, ["She is always late.", "Elle est toujours en retard."]],
 ["once", "ouonce", "autrefois, une fois", 1],
 ["used to", "YOUST tou", "avait l’habitude de", 1],
 ["instead of", "in-STED ov", "au lieu de", 1],
 ["anymore", "e-ni-MOR", "plus (jamais)", 1],
 ["slow", "slô", "lent", 1],
 ["reader", "RI-deur", "lecteur", 2],
-["choice", "tchoïs", "choix", 2],
+["choice", "tchoïs", "choix", 2, ["It was a hard choice.", "C’était un choix difficile."]],
 ["bad boy", "bad boï", "mauvais garçon", 2],
-["judge", "djeudj", "juge", 2],
+["judge", "djeudj", "juge", 2, ["The judge listened carefully.", "Le juge a écouté avec attention."]],
 ["jail", "djéïl", "prison", 2],
 ["poor", "pour", "pauvre", 2],
 ["to turn into", "to teurn IN-tou", "transformer en", 2],
@@ -206,27 +232,27 @@ var DATA=[
 ["innocent", "I-no-s’nt", "innocent", 3],
 ["curse", "keurs", "malédiction", 3],
 ["inventor", "in-VEN-teur", "inventeur", 3],
-["luck", "leuk", "chance", 3],
+["luck", "leuk", "chance", 3, ["Good luck tomorrow!", "Bonne chance demain !"]],
 ["sneakers", "SNI-keurz", "baskets", 3],
 ["outlaw", "AOUT-lo", "hors-la-loi", 3],
 ["to rob", "to rob", "dévaliser, voler", 3],
-["to blame", "to bléïm", "blâmer, accuser", 3],
+["to blame", "to bléïm", "blâmer, accuser", 3, ["Don’t blame me!", "Ne m’accuse pas !"]],
 ["barren", "BA-r’n", "aride, stérile", 4],
 ["sign", "saïn", "panneau", 4],
 ["sweat", "souét", "sueur", 4],
-["shovel", "CHEU-v’l", "pelle", 4],
+["shovel", "CHEU-v’l", "pelle", 4, ["Hand me the shovel.", "Passe-moi la pelle."]],
 ["canteen", "kan-TINE", "gourde", 4],
 ["counselor", "KAOUN-s’leur", "surveillant, animateur", 4],
 ["jumpsuit", "DJEUMP-sout", "combinaison", 4],
-["to hesitate", "to HÈ-zi-téït", "hésiter", 4],
+["to hesitate", "to HÈ-zi-téït", "hésiter", 4, ["Don’t hesitate to ask.", "N’hésite pas à demander."]],
 ["to run away", "to reune e-OUÉÏ", "s’enfuir", 4],
 ["fence", "fens", "clôture", 4],
 ["blazing", "BLÉÏ-zing", "brûlant", 4],
-["thirsty", "THEUR-sti", "assoiffé", 4],
+["thirsty", "THEUR-sti", "assoiffé", 4, ["I’m thirsty after the run.", "J’ai soif après la course."]],
 ["cot", "kot", "lit de camp", 5],
 ["beard", "bird", "barbe", 5],
 ["bald", "bold", "chauve", 5],
-["mistake", "mis-TÉÏK", "erreur", 5],
+["mistake", "mis-TÉÏK", "erreur", 5, ["That was my mistake.", "C’était mon erreur."]],
 ["nickname", "NIK-néïm", "surnom", 5],
 ["to respect", "to ri-SPEKT", "respecter", 5],
 ["compound", "KOM-paound", "enceinte, cour du camp", 5],
@@ -235,16 +261,16 @@ var DATA=[
 ["to shake hands", "to chéïk handz", "serrer la main", 5],
 ["sunburned", "SEUN-beurnd", "brûlé par le soleil", 5],
 ["crate", "kréït", "caisse", 5],
-["shower", "CHAOU-eur", "douche", 6],
+["shower", "CHAOU-eur", "douche", 6, ["I need a shower.", "J’ai besoin d’une douche."]],
 ["soap", "sôp", "savon", 6],
-["to steal", "to stil", "voler", 6],
+["to steal", "to stil", "voler", 6, ["Someone stole my bike.", "Quelqu’un a volé mon vélo."]],
 ["evidence", "È-vi-dens", "preuve", 6],
 ["trial", "TRAÏ-eul", "procès", 6],
 ["lawyer", "LO-yeur", "avocat", 6],
 ["to testify", "to TÈS-ti-faï", "témoigner", 6],
 ["homeless", "HÔM-lis", "sans-abri", 6],
 ["shelter", "CHÈL-teur", "refuge", 6],
-["destiny", "DÈS-ti-ni", "destin", 6],
+["destiny", "DÈS-ti-ni", "destin", 6, ["Is it destiny?", "Est-ce le destin ?"]],
 ["to arrest", "to e-RÈST", "arrêter", 6],
 ["bully", "BOU-li", "brute, harceleur", 6],
 ["blade", "bléïd", "lame", 7],
@@ -282,7 +308,7 @@ var DATA=[
 ["to wreck", "to rèk", "saccager", 9],
 ["stuffing", "STEU-fing", "rembourrage", 9],
 ["stationery", "STÉÏ-cho-nè-ri", "papier à lettres", 9],
-["to worry", "to OUEU-ri", "s’inquiéter", 9],
+["to worry", "to OUEU-ri", "s’inquiéter", 9, ["Don’t worry about it.", "Ne t’en fais pas."]],
 ["tough", "teuf", "costaud, dur", 9],
 ["letter", "LÈ-teur", "lettre", 9],
 ["to ache", "to éïk", "avoir mal", 10],
@@ -302,7 +328,7 @@ var DATA=[
 ["blind", "blaïnd", "aveugle", 11],
 ["eyesight", "AÏ-saït", "vue (capacité de voir)", 11],
 ["leader", "LI-deur", "chef", 11],
-["to survive", "to seur-VAÏV", "survivre", 11],
+["to survive", "to seur-VAÏV", "survivre", 11, ["They survived the storm.", "Ils ont survécu à la tempête."]],
 ["to accept", "to ak-SEPT", "accepter", 11],
 ["smug", "smeug", "suffisant, content de soi", 11],
 ["to imagine", "to i-MA-djine", "imaginer", 11],
@@ -385,7 +411,7 @@ var DATA=[
 ["to seal", "to sil", "cacheter", 18],
 ["to harden", "to HAR-d’n", "s’endurcir", 18],
 ["strength", "strèngth", "force", 18],
-["scary", "SKÈ-ri", "effrayant", 18],
+["scary", "SKÈ-ri", "effrayant", 18, ["That movie was scary.", "Ce film faisait peur."]],
 ["mirror", "MI-reur", "miroir", 18],
 ["to whisper", "to OUIS-peur", "chuchoter", 19],
 ["to sniff", "to snif", "renifler", 19],
@@ -414,7 +440,7 @@ var DATA=[
 ["harmless", "HARM-lis", "inoffensif", 20],
 ["to strike", "to straïk", "frapper", 20],
 ["stranded", "STRAN-did", "abandonné, bloqué", 21],
-["to rescue", "to RÈS-kiou", "secourir", 21],
+["to rescue", "to RÈS-kiou", "secourir", 21, ["They rescued the dog.", "Ils ont sauvé le chien."]],
 ["insane", "in-SÉÏN", "fou", 21],
 ["refuge", "RÈ-fiouj", "refuge", 21],
 ["coiled", "koïld", "enroulé", 21],
@@ -534,7 +560,7 @@ var DATA=[
 ["favor", "FÉÏ-veur", "service, faveur", 30],
 ["to insult", "to in-SEULT", "insulter", 30],
 ["to shove", "to cheuv", "bousculer", 30],
-["to deserve", "to di-ZEURV", "mériter", 30],
+["to deserve", "to di-ZEURV", "mériter", 30, ["You deserve a rest.", "Tu mérites du repos."]],
 ["lesson", "LÈ-s’n", "leçon", 30],
 ["angrily", "ANG-gri-li", "avec colère", 31],
 ["to convince", "to kon-VINS", "convaincre", 31],
@@ -600,7 +626,7 @@ var DATA=[
 ["ledge", "lèdj", "rebord, corniche", 36],
 ["cliff", "klif", "falaise", 36],
 ["boost", "bouust", "coup de pouce", 36],
-["exhausted", "ig-ZOS-tid", "épuisé", 36],
+["exhausted", "ig-ZOS-tid", "épuisé", 36, ["I’m completely exhausted.", "Je suis complètement épuisé."]],
 ["grave", "gréïv", "tombe", 36],
 ["to sound out", "to saound aout", "déchiffrer à voix haute", 36],
 ["search party", "seurtch PAR-ti", "équipe de recherche", 36],
@@ -669,7 +695,7 @@ var DATA=[
 ["coincidence", "ko-IN-si-dens", "coïncidence", 42],
 ["fugitive", "FYOU-dji-tiv", "fugitif", 42],
 ["identity", "aï-DEN-ti-ti", "identité", 42],
-["treasure", "TRÈ-jeur", "trésor", 42],
+["treasure", "TRÈ-jeur", "trésor", 42, ["They hid the treasure.", "Ils ont caché le trésor."]],
 ["to stink", "to stink", "puer", 42],
 ["crib", "krib", "lit de bébé", 43],
 ["to clap", "to klap", "taper dans les mains", 43],
@@ -710,7 +736,7 @@ var DATA=[
 ["investigation", "in-VÈS-ti-GÉÏ-ch’n", "enquête", 46],
 ["rigid", "RI-djid", "raide", 46],
 ["strenuous", "STRÈN-you-eus", "éprouvant", 46],
-["nightmare", "NAÏT-mèr", "cauchemar", 46],
+["nightmare", "NAÏT-mèr", "cauchemar", 46, ["I had a nightmare.", "J’ai fait un cauchemar."]],
 ["perched", "peurtcht", "perché", 46],
 ["snowsuit", "SNÔ-sout", "combinaison de neige", 46],
 ["mitten", "MI-t’n", "moufle", 46],
@@ -748,7 +774,7 @@ var DATA=[
 ["laboratory", "LA-bro-ta-ri", "laboratoire", 50],
 ["commercial", "ko-MEUR-ch’l", "publicité", 50],
 ["to neutralize", "to NIOU-tra-laïz", "neutraliser", 50],
-["to cheer", "to tchir", "applaudir, acclamer", 50],
+["to cheer", "to tchir", "applaudir, acclamer", 50, ["The crowd cheered.", "La foule a acclamé."]],
 ["to wink", "to ouink", "cligner de l’œil", 50],
 ["to blush", "to bleuch", "rougir", 50],
 ["weathered", "OUÈ-dheurd", "buriné", 50],
@@ -771,19 +797,19 @@ function render(){
     var d=DATA[i];
     if(state.filter!=="all"&&String(d[3])!==state.filter)return;
     n++;
-    if(state.filter==="all"&&!state.shuffled&&d[3]!==last){last=d[3];html+='<h2 class="chap">Chapitre '+d[3]+'</h2>';}
-    var su=SUITKEYS[(d[3]-1)%4],tag="Chapitre "+d[3],rank=d[0].replace(/^(to|the)\s+/,"").charAt(0).toUpperCase();
-    var inner=state.frFirst?faceHTML("front",su,d[2],"",tag,rank)+faceHTML("back",su,d[0],d[1],"",rank)
-      :faceHTML("front",su,d[0],d[1],tag,rank)+faceHTML("back",su,d[2],d[0],"",rank);
-    html+='<div class="cw"><button class="card" type="button" aria-pressed="false" aria-label="Carte '+d[0]+'">'+
-      '<span class="in">'+inner+'</span></button><button class="spk" type="button" data-i="'+i+'" aria-label="Écouter '+d[0]+'">🔊</button></div>';
+    if(state.filter==="all"&&!state.shuffled&&d[3]!==last){last=d[3];html+='<h2 class="chap">Chapitre '+d[3]+' <button class="chip dn" type="button" data-ch="'+d[3]+'" aria-pressed="'+(!!ST.done[d[3]])+'">'+(ST.done[d[3]]?"✓ lu":"Marquer comme lu")+'</button></h2>';}
+    var exTag=d[4]?d[4][0]+" — "+d[4][1]:"",cls=ST.known[i]===1?"kd":ST.known[i]===0?"ku":"",su=SUITKEYS[(d[3]-1)%4],tag="Chapitre "+d[3],rank=d[0].replace(/^(to|the)\s+/,"").charAt(0).toUpperCase();
+    var inner=state.frFirst?faceHTML("front",su,d[2],"",tag,rank)+faceHTML("back",su,d[0],d[1],exTag,rank)
+      :faceHTML("front",su,d[0],d[1],tag,rank)+faceHTML("back",su,d[2],d[0],exTag,rank);
+    html+='<div class="cw '+cls+'"><button class="card" type="button" aria-pressed="false" aria-label="Carte '+d[0]+'">'+
+      '<span class="in">'+inner+'</span></button><button class="spk" type="button" data-i="'+i+'" aria-label="Écouter '+d[0]+'">🔊</button><button class="kn" type="button" data-a="1" data-i="'+i+'" aria-label="Je sais">✓</button><button class="kn no" type="button" data-a="0" data-i="'+i+'" aria-label="À revoir">✗</button></div>';
   });
   grid.innerHTML=html;
-  count.textContent=n+" cartes";
+  count.textContent=n+" cartes";stats();
 }
 function buildFilters(){
   var h='<button class="chip" type="button" data-f="all" aria-pressed="'+(state.filter==="all")+'">Toutes</button>';
-  for(var c=1;c<=50;c++)h+='<button class="chip" type="button" data-f="'+c+'" aria-pressed="'+(String(c)===state.filter)+'">Chap. '+c+'</button>';
+  for(var c=1;c<=50;c++)h+='<button class="chip" type="button" data-f="'+c+'" aria-label="Chapitre '+c+'" aria-pressed="'+(String(c)===state.filter)+'">'+c+'</button>';
   filters.innerHTML=h;
 }
 filters.addEventListener("click",function(e){
@@ -812,8 +838,8 @@ function speak(text){
   try{
     speechSynthesis.cancel();
     var u=new SpeechSynthesisUtterance(text);
-    u.lang="en-US";u.rate=.85;
-    var v=speechSynthesis.getVoices().filter(function(x){return /^en[-_]US/i.test(x.lang)});
+    var ac=document.getElementById("vacc").value;u.lang=ac;u.rate=+document.getElementById("vrate").value;
+    var v=speechSynthesis.getVoices().filter(function(x){return x.lang.replace("_","-")===ac});
     if(v.length)u.voice=v[0];
     speechSynthesis.speak(u);
   }catch(err){}
@@ -857,15 +883,18 @@ function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i
 function mkOpts(ans,pool){var o=[ans];shuf(pool.slice()).some(function(t){if(o.indexOf(t)<0)o.push(t);return o.length===4});return shuf(o)}
 function startQuiz(){
   var m=qmode.value,items=[];
-  qch.hidden=qdir.hidden=(m!=="vocab");
-  if(m==="vocab"){
-    var en=Q.dir==="en";
-    var pool=DATA.filter(function(d){return qch.value==="all"||String(d[3])===qch.value});
+  qch.hidden=["vocab","listen","typing","oral"].indexOf(m)<0;qdir.hidden=(m!=="vocab"&&m!=="review");
+  if(m==="vocab"||m==="review"||m==="listen"||m==="typing"||m==="oral"){
+    var en=(m==="listen"||m==="oral")?true:(m==="typing")?false:Q.dir==="en";
+    var pool=DATA.filter(function(d,i){if(m==="review")return ST.known[i]===0||ST.miss[i]>0;return qch.value==="all"||String(d[3])===qch.value});
+    if(!pool.length){qbox.innerHTML='<p class="qres">Rien à revoir</p><p>Marque des cartes avec ✗ ou rate des questions : elles apparaîtront ici.</p>';return}
     items=shuf(pool.slice()).slice(0,10).map(function(d){
       var ans=en?d[2]:d[0];
-      return {tag:"Chapitre "+d[3],prompt:en?d[0]:d[2],sub:en?d[1]:"Trouve le mot anglais",ans:ans,
+      return {i:DATA.indexOf(d),word:d[0],tag:"Chapitre "+d[3],prompt:en?d[0]:d[2],sub:en?d[1]:"Trouve le mot anglais",ans:ans,
         opts:mkOpts(ans,DATA.map(function(x){return en?x[2]:x[0]})),say:d[0],expl:d[0]+" = "+d[2],sayFirst:en};
     });
+  }else if(m==="story"){
+    items=shuf(STQ.slice()).slice(0,8).map(function(g){return {tag:"Histoire · chapitre "+g[3],prompt:g[0],sub:"Choisis la bonne réponse.",ans:g[1][0],opts:shuf(g[1].slice()),say:"",expl:g[2]}});
   }else if(m==="verbs"){
     items=shuf(VB.slice()).slice(0,10).map(function(v){
       var pp=Math.random()<.5,ans=pp?v[2]:v[1];
@@ -879,7 +908,7 @@ function startQuiz(){
       return {tag:"Grammaire",prompt:g[0],sub:"Choisis la bonne réponse.",ans:ans,opts:shuf(g[1].slice()),say:"",expl:g[3]};
     });
   }
-  Q.list=items;Q.i=0;Q.score=0;showQ();
+  items.forEach(function(q){q.mode=m;if(m==="listen"){q.prompt="🔊 ?";q.sub="Écoute et choisis la traduction."}if(m==="oral")q.sub="Dis ce mot à voix haute.";if(m==="typing")q.sub="Écris le mot en anglais."});Q.list=items;Q.i=0;Q.score=0;showQ();
 }
 function showQ(){
   if(Q.i>=Q.list.length){
@@ -891,14 +920,22 @@ function showQ(){
   qbox.innerHTML='<p class="qcount">Question '+(Q.i+1)+' sur '+Q.list.length+' · '+q.tag+'</p>'+
     '<p class="qword">'+q.prompt+'</p><p class="qpron">'+q.sub+'</p>'+
     q.opts.map(function(o,k){return '<button class="qopt" type="button" data-k="'+k+'">'+o+'</button>'}).join("")+'<div id="qfb"></div>';
-  if(q.sayFirst&&autoSound)speak(q.say);
+  if(q.mode==="listen"){speak(q.say);qbox.insertAdjacentHTML("beforeend",'<button class="qbtn" id="qreplay" type="button">🔊 Réécouter</button>')}
+  else if(q.mode==="typing"||q.mode==="oral"){
+    [].forEach.call(qbox.querySelectorAll(".qopt"),function(x){x.remove()});
+    document.getElementById("qfb").insertAdjacentHTML("beforebegin",q.mode==="typing"?'<input id="qin" class="qinput" autocomplete="off" autocapitalize="off" aria-label="Ta réponse"><button class="qbtn" id="qcheck" type="button">Valider</button>':'<button class="qbtn" id="qmic" type="button">🎤 Parler</button> <span id="qheard"></span>');
+    var qi=document.getElementById("qin");if(qi){qi.focus();qi.addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("qcheck").click()})}
+  }else if(q.sayFirst&&autoSound)speak(q.say);
 }
 qbox.addEventListener("click",function(e){
   if(e.target.closest("#qagain")){startQuiz();return}
+  if(e.target.closest("#qreplay")){speak(Q.cur.say);return}
+  if(e.target.closest("#qcheck")&&!Q.done){var v=document.getElementById("qin").value;finish(norm(v)===norm(Q.cur.word));return}
+  if(e.target.closest("#qmic")&&!Q.done){listen();return}
   if(e.target.closest("#qnext")){Q.i++;showQ();return}
   var b=e.target.closest(".qopt");if(!b||Q.done)return;
   Q.done=true;var c=Q.cur,ok=c.opts[b.dataset.k]===c.ans;
-  if(ok)Q.score++;
+  if(ok)Q.score++;rec(Q.cur,ok);
   [].forEach.call(qbox.querySelectorAll(".qopt"),function(x){if(c.opts[x.dataset.k]===c.ans)x.classList.add("ok")});
   if(!ok)b.classList.add("no");
   document.getElementById("qfb").innerHTML='<p><b>'+(ok?"Bravo !":"Pas tout à fait.")+'</b> '+c.expl+'</p><button class="qbtn" id="qnext" type="button">'+(Q.i+1>=Q.list.length?"Voir le score":"Question suivante")+'</button>';
@@ -911,12 +948,77 @@ document.getElementById("qdir").addEventListener("click",function(){
   Q.dir=Q.dir==="en"?"fr":"en";this.setAttribute("aria-pressed",Q.dir==="fr");
   this.textContent=Q.dir==="en"?"Anglais → français":"Français → anglais";startQuiz();
 });
-var VIEWS={cards:"v-cards",quiz:"v-quiz",verbs:"v-verbs",gram:"v-gram"};
+var VIEWS={cards:"v-cards",quiz:"v-quiz",verbs:"v-verbs",pairs:"v-pairs",story:"v-story",gram:"v-gram"};
 document.getElementById("tabs").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   Object.keys(VIEWS).forEach(function(k){document.getElementById(VIEWS[k]).hidden=(k!==b.dataset.v)});
   [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
-  if(b.dataset.v==="quiz")startQuiz();
+  if(b.dataset.v==="quiz")startQuiz();if(b.dataset.v==="pairs")newPairs();
+});
+
+var STQ=[["Où se passe l’histoire ?", ["Au Camp Green Lake, dans un désert du Texas", "Dans une station de ski", "Sur une île", "Dans une ville de Californie"], "Le camp s’appelle Green Lake, mais il n’y a plus de lac : c’est un désert.", 1], ["Quel travail les garçons font-ils chaque jour ?", ["Ils creusent un trou", "Ils plantent des arbres", "Ils nettoient un lac", "Ils construisent des tentes"], "Chaque garçon creuse un trou par jour, soi-disant pour « construire son caractère ».", 1], ["Pourquoi Stanley est-il envoyé au camp ?", ["On l’accuse d’avoir volé des baskets", "Il a cassé une vitre", "Il s’est enfui de l’école", "Il a volé une voiture"], "Stanley est accusé à tort d’un vol de baskets.", 3], ["Que pense la famille de Stanley de sa malchance ?", ["Elle est victime d’une malédiction", "Elle vient du climat", "Elle est due à un héritage perdu", "Elle ne s’en préoccupe pas"], "Dans sa famille, on croit à une malédiction qui dure depuis des générations.", 3], ["Quel est le point curieux du nom Yelnats ?", ["C’est Stanley écrit à l’envers", "C’est un nom texan", "C’est le nom du camp", "C’est un mot de vieil anglais"], "Yelnats se lit Stanley à l’envers, comme un palindrome pour tout le nom.", 1], ["Que cherchent vraiment les adultes du camp ?", ["Quelque chose de caché sous terre", "De l’eau", "Des animaux rares", "De vieux outils"], "Les trous ne servent pas qu’à l’éducation : les adultes cherchent un objet caché.", 2]],SUM=[[1, "Green Lake n’a plus de lac. Le décor est un désert brûlant, couvert de trous, où vivent des animaux dangereux comme les serpents à sonnette et les scorpions."], [2, "Les garçons envoyés au camp n’ont pas vraiment eu le choix. Chaque jour, ils creusent un trou, sous un soleil écrasant."], [3, "Stanley, malchanceux, est accusé d’un vol de baskets. Sa famille croit à une malédiction qui la poursuit depuis des générations."]];
+var ST={known:{},miss:{},done:{}};
+try{var raw=localStorage.getItem("holes-v1");if(raw){var o=JSON.parse(raw);ST.known=o.known||{};ST.miss=o.miss||{};ST.done=o.done||{}}}catch(e){}
+function save(){try{localStorage.setItem("holes-v1",JSON.stringify(ST))}catch(e){}}
+function stats(){
+  var kc=0,t=0;
+  DATA.forEach(function(d,i){if(state.filter==="all"||String(d[3])===state.filter){t++;if(ST.known[i]===1)kc++}});
+  var dn=Object.keys(ST.done).filter(function(k){return ST.done[k]}).length;
+  document.getElementById("prog").textContent="Mots maîtrisés : "+kc+" / "+t+" · Chapitres lus : "+dn+" / 50";
+}
+grid.addEventListener("click",function(e){
+  var k=e.target.closest(".kn");
+  if(k){var i=+k.dataset.i,a=+k.dataset.a;ST.known[i]=a;if(!a)ST.miss[i]=(ST.miss[i]||0)+1;else delete ST.miss[i];save();k.parentNode.className="cw "+(a?"kd":"ku");stats();return}
+  var d=e.target.closest(".dn");
+  if(d){ST.done[d.dataset.ch]=!ST.done[d.dataset.ch];save();render()}
+});
+function norm(t){return String(t).toLowerCase().replace(/^to\s+/,"").replace(/[^a-z ]/g,"").trim()}
+function rec(c,ok){
+  if(c.i==null)return;
+  if(!ok){ST.known[c.i]=0;ST.miss[c.i]=(ST.miss[c.i]||0)+1}
+  else{if(ST.miss[c.i]>0)ST.miss[c.i]--;if(ST.known[c.i]===0&&!ST.miss[c.i])ST.known[c.i]=1}
+  save();
+}
+function finish(ok){
+  Q.done=true;var c=Q.cur;if(ok)Q.score++;rec(c,ok);
+  document.getElementById("qfb").innerHTML='<p><b>'+(ok?"Bravo !":"Pas tout à fait.")+'</b> '+c.expl+'</p><button class="qbtn" id="qnext" type="button">'+(Q.i+1>=Q.list.length?"Voir le score":"Question suivante")+'</button>';
+  speak(c.word);
+}
+function listen(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,h=document.getElementById("qheard");
+  if(!SR){h.textContent="La reconnaissance vocale n’est pas disponible sur ce navigateur.";return}
+  try{
+    var r=new SR();r.lang=document.getElementById("vacc").value;
+    r.onresult=function(e){var t=e.results[0][0].transcript;h.textContent="J’ai entendu : "+t;var w=norm(Q.cur.word);finish(norm(t)===w||norm(t).indexOf(w)>=0)};
+    r.onerror=function(){h.textContent="Micro indisponible ou refusé. Essaie un autre mode."};
+    r.start();h.textContent="Je t’écoute…";
+  }catch(err){h.textContent="Micro indisponible."}
+}
+document.getElementById("sm").innerHTML=SUM.map(function(x){return '<div class="sc"><h3>Chapitre '+x[0]+'</h3><p>'+x[1]+'</p></div>'}).join("")+'<p class="count">Les résumés des chapitres suivants peuvent être ajoutés sur demande.</p>';
+var pch=document.getElementById("pch"),P={};
+pch.innerHTML='<option value="all">Tous les chapitres</option>'+Array.apply(null,Array(50)).map(function(_,k){return '<option value="'+(k+1)+'">Chapitre '+(k+1)+'</option>'}).join("");
+function newPairs(){
+  var pool=DATA.filter(function(d){return pch.value==="all"||String(d[3])===pch.value});
+  var it=shuf(pool.slice()).slice(0,6),t=[];
+  it.forEach(function(d,i){t.push({p:i,t:d[0],l:"en"});t.push({p:i,t:d[2],l:"fr"})});
+  shuf(t);P={t:t,open:[],m:0,mv:0,n:it.length,t0:Date.now(),lock:false};
+  document.getElementById("pg").innerHTML=t.map(function(x,k){return '<button class="pt" type="button" data-k="'+k+'">?</button>'}).join("");
+  document.getElementById("pst").textContent="Associe chaque mot à sa traduction.";
+}
+document.getElementById("pg").addEventListener("click",function(e){
+  var b=e.target.closest(".pt");if(!b||P.lock||b.classList.contains("o")||b.classList.contains("m"))return;
+  var x=P.t[b.dataset.k];b.textContent=x.t;b.classList.add("o");if(x.l==="en")speak(x.t);P.open.push(b);
+  if(P.open.length<2)return;
+  P.mv++;var a=P.open[0],c=P.open[1],xa=P.t[a.dataset.k],xc=P.t[c.dataset.k];P.open=[];
+  if(xa.p===xc.p&&xa.l!==xc.l){a.className=c.className="pt m";P.m++;
+    if(P.m===P.n)document.getElementById("pst").textContent="Bravo ! "+Math.round((Date.now()-P.t0)/1000)+" s, "+P.mv+" essais.";}
+  else{P.lock=true;setTimeout(function(){[a,c].forEach(function(z){z.className="pt";z.textContent="?"});P.lock=false},800)}
+});
+document.getElementById("pnew").addEventListener("click",newPairs);pch.addEventListener("change",newPairs);
+document.getElementById("exp").addEventListener("click",function(){
+  var t=DATA.map(function(d){return d[0]+"\t"+d[1]+"\t"+d[2]+"\tChapitre "+d[3]}).join("\n"),m=document.getElementById("expm");
+  function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.remove();m.textContent=ok?"Copié, colle-le dans un tableur.":"Copie impossible ici."}
+  try{navigator.clipboard.writeText(t).then(function(){m.textContent="Copié, colle-le dans un tableur."},fb)}catch(e){fb()}
 });
 buildFilters();render();
 </script>
