@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holes – cartes de vocabulaire</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{
   box-sizing:border-box;
@@ -14,8 +14,8 @@
   --felt:#1f4d3a; --felt-2:#173b2d; --ink:#f3ecd8; --ink-soft:#c9d6c8;
   --card:#fbf6e9; --card-edge:#d9cfb4; --black:#1d1b19; --red:#b3261e;
   --chip:#2a6049; --chip-on:#f3ecd8; --chip-on-ink:#173b2d;
-  --serif:'Playfair Display',Georgia,'Times New Roman',serif;
-  --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Outfit','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){--felt:#14362a;--felt-2:#0e271e;--chip:#1e4a39}
@@ -28,7 +28,7 @@ body{
   background:radial-gradient(ellipse at 50% 0%,var(--felt) 0%,var(--felt-2) 80%) var(--felt-2);
 }
 .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
-h1{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);margin:0 0 6px;letter-spacing:.01em}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);margin:0 0 6px;letter-spacing:-.02em}
 .sub{margin:0 0 22px;color:var(--ink-soft);max-width:60ch;line-height:1.5}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
 .bar .sp{flex:1}
@@ -125,6 +125,7 @@ button.chip[id$="prev"],button.chip[id$="next"],.qstep{width:40px;padding:8px 0;
 .sc .ex{margin-top:6px;color:#5a5448;font-style:italic}
 #is,#pvs{font:500 1rem var(--sans);padding:9px 14px;border-radius:999px;border:1px solid rgba(243,236,216,.4);background:var(--chip);color:var(--ink);min-width:240px}
 #is::placeholder,#pvs::placeholder{color:var(--ink-soft)}
+#tabs{font-weight:700;min-width:240px}
 @media (prefers-reduced-motion:reduce){.in{transition:none}}
 </style>
 </head>
@@ -132,16 +133,18 @@ button.chip[id$="prev"],button.chip[id$="next"],.qstep{width:40px;padding:8px 0;
 <main class="wrap">
   <h1>Holes – cartes de vocabulaire</h1>
   <p class="sub">Cartes, quiz, verbes irréguliers et grammaire pour les 50 chapitres. Touche une carte pour la retourner : anglais d’un côté, traduction de l’autre, avec la prononciation simplifiée.</p>
-  <nav class="bar tabs" id="tabs" aria-label="Sections">
-    <button class="chip" type="button" data-v="cards" aria-pressed="true">Cartes</button>
-    <button class="chip" type="button" data-v="quiz" aria-pressed="false">Quiz</button>
-    <button class="chip" type="button" data-v="verbs" aria-pressed="false">Verbes irréguliers</button>
-    <button class="chip" type="button" data-v="pairs" aria-pressed="false">Paires</button>
-    <button class="chip" type="button" data-v="story" aria-pressed="false">Histoire</button>
-    <button class="chip" type="button" data-v="idioms" aria-pressed="false">Expressions</button>
-    <button class="chip" type="button" data-v="pv" aria-pressed="false">Verbes à particule</button>
-    <button class="chip" type="button" data-v="gram" aria-pressed="false">Grammaire</button>
-  </nav>
+  <div class="bar tabs">
+    <select id="tabs" class="chip" aria-label="Section">
+      <option value="cards">Cartes</option>
+      <option value="quiz">Quiz</option>
+      <option value="verbs">Verbes irréguliers</option>
+      <option value="pairs">Paires</option>
+      <option value="story">Histoire</option>
+      <option value="idioms">Expressions</option>
+      <option value="pv">Verbes à particule</option>
+      <option value="gram">Grammaire</option>
+    </select>
+  </div>
   <div id="v-cards">
   <div class="bar" id="filters" role="group" aria-label="Chapitres"></div>
   <div class="bar">
@@ -809,7 +812,7 @@ var DATA=[
 ["subtle", "SEU-t’l", "subtil", 50, ["It’s a subtle difference.", "C’est une différence subtile."]],
 ["to hum", "to heum", "fredonner", 50, ["She hums while she cooks.", "Elle fredonne en cuisinant."]]
 ];
-var state={filter:"all",frFirst:false,shuffled:false,order:DATA.map(function(_,i){return i})};
+var state={filter:"all",frFirst:false,shuffled:false,order:ordAll()};
 var grid=document.getElementById("grid"),filters=document.getElementById("filters"),count=document.getElementById("count");
 
 function faceHTML(cls,suit,main,sub,tag,rank){
@@ -868,7 +871,7 @@ document.getElementById("mode").addEventListener("click",function(){
   state.frFirst=!state.frFirst;this.setAttribute("aria-pressed",state.frFirst);
   this.textContent=state.frFirst?"Voir l’anglais d’abord":"Voir le français d’abord";render();
 });
-document.getElementById("reset").addEventListener("click",function(){state.shuffled=false;state.order=DATA.map(function(_,i){return i});render();});
+document.getElementById("reset").addEventListener("click",function(){state.shuffled=false;state.order=ordAll();render();});
 var autoSound=true,canSpeak="speechSynthesis" in window;
 if(!canSpeak)document.body.classList.add("nosound");
 function speak(text){
@@ -998,11 +1001,12 @@ document.getElementById("qdir").addEventListener("click",function(){
   this.textContent=Q.dir==="en"?"Anglais → français":"Français → anglais";startQuiz();
 });
 var VIEWS={cards:"v-cards",quiz:"v-quiz",verbs:"v-verbs",pairs:"v-pairs",story:"v-story",idioms:"v-idioms",pv:"v-pv",gram:"v-gram"};
-document.getElementById("tabs").addEventListener("click",function(e){
-  var b=e.target.closest("button");if(!b)return;
-  Object.keys(VIEWS).forEach(function(k){document.getElementById(VIEWS[k]).hidden=(k!==b.dataset.v)});
-  [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
-  if(b.dataset.v==="quiz")startQuiz();if(b.dataset.v==="pairs")newPairs();
+document.getElementById("tabs").addEventListener("change",function(){
+  var v=this.value;
+  Object.keys(VIEWS).forEach(function(k){document.getElementById(VIEWS[k]).hidden=(k!==v)});
+  if(v==="quiz")startQuiz();
+  if(v==="pairs")newPairs();
+  window.scrollTo(0,0);
 });
 
 var STQ=[["Où se passe l’histoire ?", ["Au Camp Green Lake, dans un désert du Texas", "Dans une station de ski", "Sur une île", "Dans une ville de Californie"], "Le camp s’appelle Green Lake, mais il n’y a plus de lac : c’est un désert.", 1], ["Quel travail les garçons font-ils chaque jour ?", ["Ils creusent un trou", "Ils plantent des arbres", "Ils nettoient un lac", "Ils construisent des tentes"], "Chaque garçon creuse un trou par jour, soi-disant pour « construire son caractère ».", 1], ["Pourquoi Stanley est-il envoyé au camp ?", ["On l’accuse d’avoir volé des baskets", "Il a cassé une vitre", "Il s’est enfui de l’école", "Il a volé une voiture"], "Stanley est accusé à tort d’un vol de baskets.", 3], ["Que pense la famille de Stanley de sa malchance ?", ["Elle est victime d’une malédiction", "Elle vient du climat", "Elle est due à un héritage perdu", "Elle ne s’en préoccupe pas"], "Dans sa famille, on croit à une malédiction qui dure depuis des générations.", 3], ["Quel est le point curieux du nom Yelnats ?", ["C’est Stanley écrit à l’envers", "C’est un nom texan", "C’est le nom du camp", "C’est un mot de vieil anglais"], "Yelnats se lit Stanley à l’envers, comme un palindrome pour tout le nom.", 1], ["Que cherchent vraiment les adultes du camp ?", ["Quelque chose de caché sous terre", "De l’eau", "Des animaux rares", "De vieux outils"], "Les trous ne servent pas qu’à l’éducation : les adultes cherchent un objet caché.", 2]],SUM=[[1, "Green Lake n’a plus de lac. Le décor est un désert brûlant, couvert de trous, où vivent des animaux dangereux comme les serpents à sonnette et les scorpions."], [2, "Les garçons envoyés au camp n’ont pas vraiment eu le choix. Chaque jour, ils creusent un trou, sous un soleil écrasant."], [3, "Stanley, malchanceux, est accusé d’un vol de baskets. Sa famille croit à une malédiction qui la poursuit depuis des générations."], [4, "Après un très long trajet en bus, Stanley arrive au camp. Un homme à chapeau de cowboy, M. Sir, lui remet son uniforme et sa gourde, puis lui explique la règle du camp : un trou par jour. Il n’y a aucune clôture, car il n’y a pas d’eau à des kilomètres à la ronde."], [5, "Stanley est affecté à la tente D, sous la responsabilité de M. Pendanski. Il rencontre ses camarades, qui ont tous un surnom (X-Ray, Squid, Zigzag, Armpit…), ainsi que Zero, un garçon silencieux. On lui apprend que la seule vraie règle est de ne pas contrarier la directrice."], [6, "Premier soir : une douche très courte, un repas peu appétissant et un lit qui sent mauvais. Les garçons demandent à Stanley pourquoi il est là. Il avoue le vol de baskets, qui appartenaient à un célèbre joueur de baseball, mais personne ne le croit. Il repense à son procès et au harceleur de son école."], [7, "Premier matin de creusage. La pelle est lourde et la terre aussi dure que de la pierre. Stanley découvre que le « lac » est couvert de trous, et on lui rappelle de signaler tout objet intéressant, car la directrice aimerait le savoir."], [8, "Ce chapitre est consacré au lézard à taches jaunes : son aspect, son habitat dans les trous et ses habitudes. L’auteur le compare à la malédiction : qu’on y croie ou non, ça ne change rien si le lézard vous mord."], [9, "Après la douche, Stanley va dans la salle commune, aussi abîmée que le reste du camp. Il se retrouve en difficulté face à un garçon costaud, mais ses camarades de tente interviennent pour le protéger. Ils discutent du creusage : le premier trou n’est pas le plus dur."], [10, "Deuxième jour : Stanley a mal partout, comme on l’avait prévenu. En creusant, il trouve une pierre qui contient un poisson fossilisé. Il la montre à son surveillant, mais la directrice ne s’intéresse pas aux fossiles, donc il n’a pas de jour de repos."], [11, "X-Ray demande à Stanley de lui donner tout ce qu’il trouvera, en expliquant qu’il voit mal. Stanley accepte pour avoir la paix, et il comprend qu’il est accepté dans le groupe. En creusant, il imagine ses camarades de tente donnant une leçon au harceleur de son ancienne école."], [12, "Le surveillant réunit les garçons en cercle pour parler de leurs projets d’avenir. Quand on demande à Stanley pourquoi il est là, il accuse son arrière-arrière-grand-père voleur de cochons. Les garçons éclatent de rire, et même Zero sourit pour la première fois."], [13, "Les jours passent et les trous s’enchaînent, mais Stanley s’endurcit. Un après-midi, il aperçoit dans la terre un tube doré gravé d’un cœur et des lettres K B. Il hésite : il a promis à X-Ray de lui donner ce qu’il trouverait."]];
@@ -1117,6 +1121,7 @@ function isDue(i){return ST.box[i]!=null&&ST.due[i]<=Date.now()}
 document.getElementById("ess").textContent="Mots essentiels ("+DATA.filter(function(d){return ESS[d[0]]}).length+")";
 document.getElementById("ess").addEventListener("click",function(){state.ess=!state.ess;this.setAttribute("aria-pressed",state.ess);render()});
 document.getElementById("due").addEventListener("click",function(){state.due=!state.due;this.setAttribute("aria-pressed",state.due);render()});
+function ordAll(){return DATA.map(function(_,i){return i}).sort(function(a,b){var ka=DATA[a][0].toLowerCase().replace(/^(to|the)\s+/,""),kb=DATA[b][0].toLowerCase().replace(/^(to|the)\s+/,"");return DATA[a][3]-DATA[b][3]||ka.localeCompare(kb,"en")||a-b})}
 buildFilters();render();
 </script>
 </body>
